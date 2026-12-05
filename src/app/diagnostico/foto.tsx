@@ -101,7 +101,10 @@ export default function FotoDiagnosticoScreen() {
       // Volta ao estado inicial: "Diagnosticar outra" no resultado volta aqui.
       setFoto(null);
       gps.descartar();
-      router.push({ pathname: '/diagnosis', params: { registro: JSON.stringify(registro) } });
+      router.push({
+        pathname: '/diagnosis',
+        params: { registro: JSON.stringify(registro), terreno_nome: params.terreno_nome },
+      });
     } catch (e) {
       setErro(errosDoFormulario(e).geral ?? 'Não foi possível enviar. Tente de novo.');
     } finally {

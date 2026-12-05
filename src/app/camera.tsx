@@ -66,6 +66,7 @@ export default function CameraScreen() {
         pathname: "/diagnosis",
         params: {
           diagnosis: JSON.stringify(result),
+          foto: photo.uri,
         },
       });
 
@@ -118,6 +119,7 @@ export default function CameraScreen() {
           pathname: "/diagnosis",
           params: {
             diagnosis: JSON.stringify(diagnosis),
+            foto: image.uri,
           },
         });
 

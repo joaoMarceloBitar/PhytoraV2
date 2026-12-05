@@ -25,6 +25,22 @@ export function formatarDataHora(iso: string): string {
 export const formatarConfianca = (confianca: number) =>
   `${(confianca * 100).toFixed(1).replace('.', ',')}%`;
 
+/**
+ * ISO → "hoje às 14:30", "ontem às 09:10", "02/12 às 14:30" ou, de outro ano,
+ * "02/12/2025 às 14:30". Para conversas, em que só "hoje" seria vago.
+ */
+export function formatarMomento(iso: string, agora = new Date()): string {
+  const d = new Date(iso);
+  const dois = (n: number) => String(n).padStart(2, '0');
+  const hora = `${dois(d.getHours())}:${dois(d.getMinutes())}`;
+  const inicioDoDia = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const dias = Math.round((inicioDoDia(agora) - inicioDoDia(d)) / 86_400_000);
+  if (dias === 0) return `hoje às ${hora}`;
+  if (dias === 1) return `ontem às ${hora}`;
+  const ano = d.getFullYear() === agora.getFullYear() ? '' : `/${d.getFullYear()}`;
+  return `${dois(d.getDate())}/${dois(d.getMonth() + 1)}${ano} às ${hora}`;
+}
+
 /** ISO → "hoje", "ontem", "há 5 dias" (pelo calendário do aparelho). */
 export function formatarTempoRelativo(iso: string, agora = new Date()): string {
   const data = new Date(iso);

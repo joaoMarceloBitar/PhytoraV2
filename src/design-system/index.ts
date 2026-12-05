@@ -1,6 +1,6 @@
 // Ponto único de entrada do design system. Telas importam daqui.
 export { TemaProvider, useTema, criarEstilos } from './TemaProvider';
-export { temaPadrao } from './tema';
+export { temaPadrao, temaEscuro } from './tema';
 export type { Tema, ChaveDoenca, CorDeCategoria, ParDeCores } from './tema';
 
 export { default as Texto } from './componentes/Texto';
@@ -12,3 +12,4 @@ export { default as Selo } from './componentes/Selo';
 export type { TomSelo } from './componentes/Selo';
 export { default as Segmentado } from './componentes/Segmentado';
 export { default as Folha } from './componentes/Folha';
+export { default as CampoTexto } from './componentes/CampoTexto';

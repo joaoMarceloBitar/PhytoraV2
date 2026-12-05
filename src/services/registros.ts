@@ -36,6 +36,14 @@ export function buscarRegistro(id: string): Promise<RegistroOutput> {
   return requisicao<RegistroOutput>(`/registros/${id}`, { autenticado: true });
 }
 
+/**
+ * Diagnósticos do próprio usuário nos últimos `dias`, os mais recentes
+ * primeiro, inclusive inconclusivos e de terrenos arquivados.
+ */
+export function listarMeusRegistros(dias: number): Promise<RegistroOutput[]> {
+  return requisicao<RegistroOutput[]>(`/registros/meus?dias=${dias}`, { autenticado: true });
+}
+
 /** Diagnósticos do terreno, os mais recentes primeiro. */
 export function listarRegistrosDoTerreno(idTerreno: string): Promise<RegistroOutput[]> {
   return requisicao<RegistroOutput[]>(`/terrenos/${idTerreno}/registros`, { autenticado: true });

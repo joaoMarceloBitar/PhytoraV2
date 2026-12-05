@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react-native';
 import { memo, useCallback } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, View } from 'react-native';
 
@@ -6,6 +6,9 @@ import { Botao, Cartao, criarEstilos, Segmentado, Selo, Texto, useTema } from '@
 import type { TerrenoOutput } from '@/types/api';
 import { formatarConfianca, formatarDataHora, formatarTempoRelativo } from '@/utils/formatar';
 import { formatarDistancia } from '@/utils/geo';
+
+import { CampoComentario, ListaComentarios } from '@/features/comentarios/SecaoComentarios';
+import { useComentarios } from '@/features/comentarios/useComentarios';
 
 import { DIAS_ALERTA, DOENCAS, NOME_SAUDAVEL, PERIODOS, RAIO_ALERTA_KM } from '../constantes';
 import type { ProximidadeDoTerreno } from '../geografia';
@@ -29,6 +32,17 @@ const useEstilos = criarEstilos((t) => ({
     minHeight: 72,
   },
   textoRegistro: { flex: 1, gap: t.espaco.xxs },
+  linhaNome: { flexDirection: 'row', alignItems: 'center', gap: t.espaco.sm },
+  pilulaComentarios: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: t.espaco.xxs + 1,
+    paddingHorizontal: t.espaco.sm,
+    paddingVertical: 1,
+    borderRadius: t.raio.pilula,
+    backgroundColor: t.cores.primariaSuave,
+  },
+  detalhe: { flex: 1 },
   secao: { paddingHorizontal: t.espaco.xl, paddingTop: t.espaco.md, paddingBottom: t.espaco.xs },
   voltar: { flexDirection: 'row', alignItems: 'center', gap: t.espaco.xs, minHeight: t.alvoToque, alignSelf: 'flex-start' },
   detalheTopo: { flexDirection: 'row', gap: t.espaco.md },
@@ -56,10 +70,9 @@ type CabecalhoProps = {
   carregando: boolean;
   dias: Periodo;
   onMudarDias: (dias: Periodo) => void;
-  demonstracao: boolean;
 };
 
-export const CabecalhoFolha = memo(function CabecalhoFolha({ titulo, carregando, dias, onMudarDias, demonstracao }: CabecalhoProps) {
+export const CabecalhoFolha = memo(function CabecalhoFolha({ titulo, carregando, dias, onMudarDias }: CabecalhoProps) {
   const estilos = useEstilos();
   const tema = useTema();
   return (
@@ -69,7 +82,6 @@ export const CabecalhoFolha = memo(function CabecalhoFolha({ titulo, carregando,
           {titulo}
         </Texto>
         {carregando ? <ActivityIndicator size="small" color={tema.cores.textoSecundario} /> : null}
-        {demonstracao ? <Selo rotulo="Dados de demonstração" tom="aviso" /> : null}
       </View>
       <Segmentado opcoes={PERIODOS} valor={dias} onMudar={onMudarDias} accessibilityLabel="Período" />
     </View>
@@ -126,7 +138,8 @@ export const ResumoArea = memo(function ResumoArea({ registros, destaque, onSele
         >
           <Texto variante="corpo" style={{ flex: 1 }}>
             <Texto variante="corpoForte">
-              {destaque.registro.doenca!.nome} a {formatarDistancia(destaque.km)}
+              {destaque.registro.doenca!.nome} a {destaque.registro.precisao === 'municipio' ? 'cerca de ' : ''}
+              {formatarDistancia(destaque.km)}
             </Texto>{' '}
             da {destaque.terreno.nome} · {formatarTempoRelativo(destaque.registro.data_registro)}
           </Texto>
@@ -164,8 +177,9 @@ const LinhaRegistro = memo(function LinhaRegistro({
   onSelecionar: (r: RegistroPublico) => void;
 }) {
   const estilos = useEstilos();
+  const tema = useTema();
   const local = distancia
-    ? `a ${formatarDistancia(distancia.km)} da ${distancia.terreno.nome}`
+    ? `a ${registro.precisao === 'municipio' ? 'cerca de ' : ''}${formatarDistancia(distancia.km)} da ${distancia.terreno.nome}`
     : (registro.municipio?.nome ?? 'Município não identificado');
   return (
     <Pressable
@@ -175,9 +189,23 @@ const LinhaRegistro = memo(function LinhaRegistro({
     >
       <FotoRegistro registro={registro} tamanho={52} />
       <View style={estilos.textoRegistro}>
-        <Texto variante="corpoForte" numberOfLines={1}>
-          {nomeDoRegistro(registro)}
-        </Texto>
+        <View style={estilos.linhaNome}>
+          <Texto variante="corpoForte" numberOfLines={1} style={{ flexShrink: 1 }}>
+            {nomeDoRegistro(registro)}
+          </Texto>
+          {registro.total_comentarios > 0 ? (
+            <View
+              style={estilos.pilulaComentarios}
+              accessible
+              accessibilityLabel={`${registro.total_comentarios} ${registro.total_comentarios === 1 ? 'comentário' : 'comentários'}`}
+            >
+              <MessageCircle size={12} color={tema.cores.primaria} />
+              <Texto variante="legenda" cor="primaria" style={{ fontWeight: tema.tipografia.peso.seminegrito }}>
+                {registro.total_comentarios}
+              </Texto>
+            </View>
+          ) : null}
+        </View>
         <Texto variante="rotulo" numberOfLines={1}>
           {local} · {formatarTempoRelativo(registro.data_registro)}
         </Texto>
@@ -265,6 +293,10 @@ type DetalheRegistroProps = {
   proximidade: ProximidadeDoTerreno | null;
   onVoltar: () => void;
   onDiagnosticar: ((terreno: TerrenoOutput) => void) | null;
+  /** A quantidade de comentários mudou (carregou, enviou ou excluiu). */
+  onTotalComentariosMudou: (idRegistro: string, total: number) => void;
+  /** O campo de comentário ganhou foco: a tela abre a folha inteira. */
+  onFocarComentario: () => void;
 };
 
 export const DetalheRegistro = memo(function DetalheRegistro({
@@ -273,71 +305,96 @@ export const DetalheRegistro = memo(function DetalheRegistro({
   proximidade,
   onVoltar,
   onDiagnosticar,
+  onTotalComentariosMudou,
+  onFocarComentario,
 }: DetalheRegistroProps) {
   const estilos = useEstilos();
   const tema = useTema();
+  const comentarios = useComentarios(registro.id_registro, onTotalComentariosMudou);
   const mesmaDoenca = registro.doenca
     ? proximidade?.porDoenca.find((d) => d.chave === registro.doenca!.chave)
     : undefined;
 
   return (
-    <ScrollView contentContainerStyle={estilos.conteudo}>
-      <Pressable accessibilityRole="button" onPress={onVoltar} style={estilos.voltar}>
-        <ChevronLeft size={20} color={tema.cores.primaria} />
-        <Texto variante="corpoForte" cor="primaria">
-          Voltar
-        </Texto>
-      </Pressable>
-
-      <View style={estilos.detalheTopo}>
-        <FotoRegistro registro={registro} tamanho={104} />
-        <View style={estilos.detalheInfo}>
-          <Texto variante="titulo">{nomeDoRegistro(registro)}</Texto>
-          <Texto variante="rotulo" cor="secundario">
-            {formatarDataHora(registro.data_registro)} · {registro.cultura}
+    <View style={estilos.detalhe}>
+      {/* "handled": com o teclado aberto, o primeiro toque na lixeira ou no Voltar já age. */}
+      <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
+        <Pressable accessibilityRole="button" onPress={onVoltar} style={estilos.voltar}>
+          <ChevronLeft size={20} color={tema.cores.primaria} />
+          <Texto variante="corpoForte" cor="primaria">
+            Voltar
           </Texto>
-          <View style={estilos.selos}>
-            <Selo
-              rotulo={registro.precisao === 'exato' ? 'Ponto exato' : 'Só o município'}
-              tom={registro.precisao === 'exato' ? 'sucesso' : 'aviso'}
-            />
-            <Selo rotulo={`Confiança ${formatarConfianca(registro.confianca)}`} />
+        </Pressable>
+
+        <View style={estilos.detalheTopo}>
+          <FotoRegistro registro={registro} tamanho={104} />
+          <View style={estilos.detalheInfo}>
+            <Texto variante="titulo">{nomeDoRegistro(registro)}</Texto>
+            <Texto variante="rotulo" cor="secundario">
+              {formatarDataHora(registro.data_registro)} · {registro.cultura}
+            </Texto>
+            <View style={estilos.selos}>
+              <Selo
+                rotulo={registro.precisao === 'exato' ? 'Ponto exato' : 'Só o município'}
+                tom={registro.precisao === 'exato' ? 'sucesso' : 'aviso'}
+              />
+              <Selo rotulo={`Confiança ${formatarConfianca(registro.confianca)}`} />
+            </View>
           </View>
         </View>
-      </View>
 
-      <Cartao variante="suave">
-        {distancia ? (
-          <Texto variante="corpo">
-            <Texto variante="corpoForte">A {formatarDistancia(distancia.km)} da {distancia.terreno.nome}</Texto>, seu terreno
-            mais perto
-          </Texto>
-        ) : null}
-        <Texto variante="rotulo" cor="secundario">
-          {registro.municipio ? `${registro.municipio.nome}/${registro.municipio.uf}` : 'Município não identificado'} ·
-          quem registrou não é identificado
-        </Texto>
-        {registro.precisao === 'municipio' ? (
+        <Cartao variante="suave">
+          {distancia ? (
+            <Texto variante="corpo">
+              <Texto variante="corpoForte">
+                A {registro.precisao === 'municipio' ? 'cerca de ' : ''}
+                {formatarDistancia(distancia.km)} da {distancia.terreno.nome}
+              </Texto>, seu terreno
+              mais perto
+            </Texto>
+          ) : null}
           <Texto variante="rotulo" cor="secundario">
-            Quem registrou usa o modo anônimo: o ponto no mapa é o centro do município, não o local da folha.
+            {registro.municipio ? `${registro.municipio.nome}/${registro.municipio.uf}` : 'Município não identificado'} ·
+            quem registrou não é identificado
           </Texto>
-        ) : null}
-      </Cartao>
-
-      {mesmaDoenca && distancia ? (
-        <Cartao variante="suave" style={{ backgroundColor: tema.tom.aviso.fundo }}>
-          <Selo rotulo="Doença por perto" tom="risco.moderado" pilula />
-          <Texto variante="corpo">
-            {mesmaDoenca.total} {mesmaDoenca.total === 1 ? 'registro' : 'registros'} de {mesmaDoenca.nome.toLowerCase()} a
-            menos de {RAIO_ALERTA_KM} km da {distancia.terreno.nome} nos últimos {DIAS_ALERTA} dias.
-          </Texto>
+          {registro.precisao === 'municipio' ? (
+            <Texto variante="rotulo" cor="secundario">
+              Quem registrou usa o modo anônimo: o ponto no mapa é o centro do município, não o local da folha.
+            </Texto>
+          ) : null}
         </Cartao>
-      ) : null}
 
-      {onDiagnosticar && distancia ? (
-        <Botao titulo={`Diagnosticar a ${distancia.terreno.nome}`} onPress={() => onDiagnosticar(distancia.terreno)} />
-      ) : null}
-    </ScrollView>
+        {mesmaDoenca && distancia ? (
+          <Cartao variante="suave" style={{ backgroundColor: tema.tom.aviso.fundo }}>
+            <Selo rotulo="Doença por perto" tom="risco.moderado" pilula />
+            <Texto variante="corpo">
+              {mesmaDoenca.total} {mesmaDoenca.total === 1 ? 'registro' : 'registros'} de {mesmaDoenca.nome.toLowerCase()} a
+              menos de {RAIO_ALERTA_KM} km da {distancia.terreno.nome} nos últimos {DIAS_ALERTA} dias.
+            </Texto>
+          </Cartao>
+        ) : null}
+
+        {onDiagnosticar && distancia ? (
+          <Botao titulo={`Diagnosticar a ${distancia.terreno.nome}`} onPress={() => onDiagnosticar(distancia.terreno)} />
+        ) : null}
+
+        <ListaComentarios
+          comentarios={comentarios.comentarios}
+          erroCarga={comentarios.erroCarga}
+          excluindo={comentarios.excluindo}
+          excluir={comentarios.excluir}
+          recarregar={comentarios.recarregar}
+        />
+      </ScrollView>
+      {/* key: tocar noutro marcador com o detalhe aberto troca a ocorrência; o texto digitado não vai junto. */}
+      <CampoComentario
+        key={registro.id_registro}
+        enviando={comentarios.enviando}
+        erroAcao={comentarios.erroAcao}
+        enviar={comentarios.enviar}
+        onFocar={onFocarComentario}
+      />
+    </View>
   );
 });
 

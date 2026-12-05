@@ -136,6 +136,61 @@ export interface RegistroOutput {
   data_registro: string;
 }
 
+// --- Feed do mapa (etapa 6) --------------------------------------------------
+
+/**
+ * Registro como os outros usuários veem: sem autor nem terreno. Conta em modo
+ * anônimo: `precisao: 'municipio'` e a `localizacao` é o centro do município.
+ */
+export interface RegistroPublicoOutput {
+  id_registro: string;
+  /** Nulo quando a folha foi classificada como saudável. `chave` = classe do modelo. */
+  doenca: { chave: string; nome: string } | null;
+  cultura: string;
+  data_registro: string;
+  confianca: number;
+  /** Relativa ao endereço da API. */
+  foto_url: string;
+  precisao: 'exato' | 'municipio';
+  /** Posição exibida: o ponto exato ou o centro do município. */
+  localizacao: Localizacao;
+  /** Nunca nulo quando `precisao` é `municipio`. */
+  municipio: MunicipioOutput | null;
+  total_comentarios: number;
+}
+
+/**
+ * Comentário numa ocorrência do mapa. Nada identifica quem comentou: só o
+ * papel em relação à ocorrência e se é de quem está vendo.
+ */
+export interface ComentarioOutput {
+  id_comentario: string;
+  texto: string;
+  criado_em: string;
+  /** `autor_registro`: quem comentou é quem registrou a ocorrência. */
+  papel: 'autor_registro' | 'produtor';
+  /** Comentário do próprio usuário: mostra "Você" e a lixeira. */
+  meu: boolean;
+}
+
+export interface ComentariosOutput {
+  /** Do mais antigo para o mais novo. */
+  comentarios: ComentarioOutput[];
+}
+
+export interface FeedRegistrosOutput {
+  /** Os mais recentes primeiro, no máximo 300. */
+  registros: RegistroPublicoOutput[];
+  /** Havia mais registros na área do que o limite. */
+  truncado: boolean;
+}
+
+export interface ResumoMunicipioOutput {
+  municipio: MunicipioOutput;
+  centro: Localizacao;
+  total: number;
+}
+
 // --- Erros -----------------------------------------------------------------
 
 /** Formato de toda resposta de erro da API. */

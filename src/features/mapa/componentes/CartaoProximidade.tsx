@@ -42,7 +42,8 @@ function CartaoProximidade({ proximidade, outros, onPress }: CartaoProximidadePr
                 perto da {nome}
               </Texto>
               <Texto variante="rotulo" cor="secundario">
-                A menos de {RAIO_ALERTA_KM} km em {DIAS_ALERTA} dias · o mais perto a {formatarDistancia(principal.maisPertoKm)}
+                A menos de {RAIO_ALERTA_KM} km em {DIAS_ALERTA} dias · o mais perto a {principal.aproximado ? 'cerca de ' : ''}
+                {formatarDistancia(principal.maisPertoKm)}
                 {outros > 0 ? ` · e mais ${outros} ${outros === 1 ? 'terreno' : 'terrenos'} com doença por perto` : ''}
               </Texto>
             </>

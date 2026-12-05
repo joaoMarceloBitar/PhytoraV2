@@ -22,6 +22,19 @@ export const paleta = {
   branco: '#FFFFFF',
   areia: '#F4EDDE',
 
+  // Identidade do Figma (2026-10-28): creme de fundo, lima de realce e o
+  // verde médio das faixas. `verdeNoite` é o cartão mais escuro do tema escuro.
+  creme: '#F4F1EA',
+  lima: '#B0D182',
+  verdeMedio: '#6A8E4E',
+  verdeNoite: '#0E1712',
+
+  // Versões claras das cores de doença, legíveis sobre o fundo escuro.
+  laranjaSobreEscuro: '#F2A65A',
+  roxoSobreEscuro: '#C9B3EE',
+  azulSobreEscuro: '#8CC8E0',
+  marromSobreEscuro: '#D9B38C',
+
   laranja: '#D9661F',
   laranjaEscuro: '#A8460F',
   laranjaClaro: '#FBEBDD',
@@ -64,10 +77,14 @@ export const raio = {
 } as const;
 
 export const tipografia = {
-  // undefined = fonte do sistema (Roboto no Android): nenhuma fonte a carregar.
+  // Poppins, carregada no src/app/_layout.tsx. Fonte própria não tem "negrito
+  // sintético" confiável no Android: cada peso é uma família, e o `Texto`
+  // escolhe a família pelo `fontWeight` (ver familiaDoPeso).
   familia: {
-    titulo: undefined as string | undefined,
-    corpo: undefined as string | undefined,
+    regular: 'Poppins_400Regular',
+    medio: 'Poppins_500Medium',
+    seminegrito: 'Poppins_600SemiBold',
+    negrito: 'Poppins_700Bold',
   },
   tamanho: {
     legenda: 12,
@@ -77,10 +94,13 @@ export const tipografia = {
     subtitulo: 18,
     titulo: 22,
     display: 28,
+    /** Números grandes de estatística. */
+    numero: 34,
   },
   peso: {
     regular: '400',
     medio: '500',
+    seminegrito: '600',
     negrito: '700',
   },
   // Multiplicador da altura de linha sobre o tamanho da fonte.

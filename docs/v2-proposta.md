@@ -145,7 +145,7 @@ Cada etapa é testável isoladamente antes de seguir para a próxima:
 3. ⏸️ **Em stand-by** — Migrar o app mobile de Expo Go para dev client. Só a etapa 9 exige isso (push não funciona no Expo Go do Android); as etapas 4–8 seguem no Expo Go. Retomar antes da etapa 9 (ver 5.1)
 4. 🚧 **Implementada, falta validar no emulador** (API validada pelo `smoke-terrenos.http`) — CRUD de Terrenos e Culturas Plantadas (API + telas no app)
 5. 🚧 **Implementada, falta validar no emulador** (API validada, decisões em 5.1) — Adaptar o fluxo de inferência existente para persistir `Registro_Doenca` (upload de foto para disco local via storage abstraído)
-6. 🚧 **UI antecipada com dados de demonstração** (2026-10-24); falta a API — Endpoint de consulta espacial (registros próximos, terrenos em risco)
+6. ✅ **Implementada** (2026-10-27; API validada; app com typecheck e bundle ok, falta ver no aparelho) — Endpoint de consulta espacial (registros próximos, terrenos em risco)
 7. 🚧 **UI pronta, falta validar num aparelho** (o Google Maps fica em branco no emulador) — Integração com mapa no app (`react-native-maps`, exibir registros)
 8. Integração com a API do INMET + lógica de cálculo de zona de risco (a API pública do INMET passou a exigir chave: ver pendências)
 9. Sistema de notificações (geração no backend + `expo-notifications` no app). Proposta: dividir em 9a (lista no app, Expo Go) e 9b (push, depois da etapa 3)
@@ -239,6 +239,93 @@ A tela do mapa foi feita antes da API da etapa 6, a pedido, a partir das propost
 - **Distância e proximidade calculadas no app**, com os terrenos que ele já tem (`features/mapa/geografia.ts`). Se a etapa 6 decidir calcular na API, só a fonte muda.
 - **Design system** criado em `src/design-system/` (tokens → tema → `TemaProvider`/`criarEstilos` → componentes). Só as telas novas o usam; **a migração do resto do app é demanda aberta**, listada em `docs/design-system.md`, e precisa acontecer antes da mudança de UI planejada.
 - **Desempenho** (meta: utilizável em celulares atuais): marcadores com `tracksViewChanges` só até o primeiro desenho; panorama acima de 300 pontos ou com o mapa afastado (`LIMIAR_PANORAMA`); folha animada na thread de interface (Reanimated + Gesture Handler); estilos por tema em cache; `FlatList` com janela curta; fotos com cache em disco; estilo de mapa sem comércio e transporte; busca só ao terminar de mover o mapa, com descarte de respostas atrasadas.
+
+### Etapa 6 — Mapa lendo a API (lado do app, 2026-10-27)
+
+Decisões da rodada F0 (`PD/Phytora/docs/plano-acao-etapa6.md`, seção 3; o detalhe do lado da API está no `v2-proposta.md` da API):
+
+- **`fonteApi.ts`** implementa `FonteRegistros` com `GET /registros` e `GET /registros/resumo` (`src/services/mapa.ts`). **Os dados fictícios (`demonstracao.ts`) foram apagados**, junto com o selo "Dados de demonstração". Para ter dados no mapa: `npm run demo:registros` na API.
+- `buscarRegistros` devolve `{ registros, truncado }`. A API corta em 300 (os mais recentes) e, com `truncado`, a tela passa ao panorama, como já fazia acima de `LIMITE_DE_PONTOS`.
+- A API recusa áreas maiores que 2° (pontos) e 12° (panorama); a fonte pede só o miolo da tela, em volta do centro (`MAX_GRAUS_*` em `constantes.ts`).
+- **Doença desconhecida** (catálogo da API mais novo que o app) é descartada em vez de quebrar a tela.
+- **O usuário se vê como os outros o veem**: no mapa, os registros de uma conta anônima (inclusive a própria) ficam no centro do município.
+- **Distância "cerca de"**: a distância até os terrenos continua calculada no app, sobre a posição exibida. Quando o registro é de conta anônima, a posição é o centro do município, e a tela diz "cerca de" (cartão de proximidade, destaque, lista e detalhe). `porDoenca` ganhou `aproximado`.
+- **Foto**: a letra da doença fica por baixo da foto e aparece enquanto ela carrega ou se não puder ser baixada.
+- **Contorno do município**: não nesta etapa; segue o círculo tracejado.
+
+### Mapa com dois motores (2026-10-27)
+
+**Achado**: no Expo Go, o Google Maps do Android não usa chave nossa, usa a chave embutida no próprio Expo Go, e o Google passou a recusá-la (`Authorization failure` no `adb logcat`, logo depois de `Failed client parameters RPC response`). Sem isso, o SDK inicializa (o logo aparece), mas não desenha ruas nem marcadores. Não é o emulador nem o nosso código, e um celular com Expo Go teria o mesmo problema.
+
+**Decisão (opção 2 de duas, escolhida por ele)**: o `MapaRegiao` virou um seletor entre dois motores com as **mesmas props**, escolhido por `EXPO_PUBLIC_MAPA` no `.env` do app:
+- **`leaflet` (padrão)**: `MapaLeaflet.tsx`, que é Leaflet 1.9.4 + tiles do OpenStreetMap numa WebView (`react-native-webview` 13.16.1, incluído no Expo Go). A página fica em `componentes/leaflet/pagina.ts` e conversa com a tela por mensagens (`injectJavaScript` para dentro e `postMessage` para fora). As cores vêm do tema do design system. Funciona hoje no emulador, em qualquer Android e no iPhone pelo Expo Go.
+- **`google`**: `MapaGoogle.tsx`, o componente de antes (react-native-maps), intacto. Volta a valer num build próprio com chave nossa (etapa 3).
+- A tela deixou de depender do `react-native-maps`: tipos próprios `Regiao` e `ControleMapa` (`animarPara`) em `tipos.ts`.
+
+**Diferenças do motor Leaflet**: a região pedida é encaixada pela **altura** (`latitudeDelta`), como no Google, com zoom em passos de 1/4. A área útil desconta os filtros e a folha (equivalente ao `mapPadding`). Sem a bolinha de "minha localização". Os marcadores ficam dentro da WebView e não são acessíveis ao leitor de tela do app. Ele também é um pouco mais pesado que o nativo num celular de entrada.
+
+**Provisório**: os servidores de tiles do OpenStreetMap só toleram uso leve (desenvolvimento e demonstração). Para publicar, ou um provedor de tiles com chave (MapTiler, Stadia…) no motor Leaflet, ou o motor Google com build próprio. O CARTO, testado primeiro, passou a exigir chave.
+
+### Tela Início e novo visual (2026-10-28)
+
+Primeira tela do redesign. Protótipo no Claude Design com três direções (https://claude.ai/artifact/2AUKMVszuvzd8t6rctp5BQ); a escolhida foi a **C2 · Campo escuro revisado**. Referências: o Figma antigo (`dunYeQDRuFEhEsLfJrmBha`, a tela "Gestão" era o início da v1) e `PD/Phytora/docs/refs/`. Rodada de perguntas com todas as recomendações aceitas.
+
+- **Navegação**: nova aba **Início**, a primeira, e destino do `index` depois do login. Ficam Início, Mapa, Diagnosticar (centro), Terrenos e Perfil.
+- **Topo claro** (creme, folhas decorativas): marca, data, município do primeiro terreno e o botão redondo **Analisar folha**, que abre o fluxo que **salva** (`/diagnostico/escolher`; sem terreno, o próprio fluxo leva ao cadastro). Sem passo a passo embaixo do botão, a pedido dele.
+- **Parte escura** (`temaEscuro`): visão geral dos últimos 30 dias (saudáveis em %, com doença, área), análises por semana (5 semanas, a última termina hoje) e o alerta "Na sua região".
+  - **Inconclusivas ficam fora das contas** e aparecem só numa linha discreta, quando existem.
+  - **Área** soma só os terrenos com área informada; nenhum informado → "—".
+  - **"Na sua região"** reaproveita a regra do cartão de proximidade do mapa (`useProximidade`: 15 km, 7 dias, terrenos com soja), em vez dos ~30 km falados na rodada, para a Início e o mapa nunca discordarem. Inclui os registros do próprio usuário (o feed público não identifica autor). Toque → mapa no raio do terreno.
+- **Histórico**: os 5 registros mais recentes (de até um ano), em linha do tempo. **Tocar abre a foto dentro do próprio registro** (opção (a)), com "Ver diagnóstico" (`/registro/[id]`, que já mostra a foto grande; por isso não há botão de tela cheia) e "Ver no mapa" (não aparece para inconclusivos, que não vão ao mapa). Terreno arquivado aparece como "Terreno arquivado".
+- **Ver no mapa**: a `TelaMapa` aceita `lat`, `lng`, `zoom` e `foco` por parâmetro (`foco` muda a cada toque, para o mesmo ponto recentralizar). Conta anônima abre mais afastada (0,25°), porque o marcador dela fica no centro do município.
+- **Dados**: rota nova `GET /registros/meus?dias=` na API (um ano), e o app monta os números (`features/inicio/resumo.ts`, função pura). A tela lê por `features/inicio/fonte.ts`, como o mapa.
+- **Visual no app todo** (opção (a)): Poppins (4 pesos, `@expo-google-fonts/poppins`, carregada com `useFonts` no `_layout`, porque o Expo Go não embute fontes; import por peso para não levar os 18 arquivos), paleta do Figma nos tokens e barra de abas escura com o lima. Detalhes em `docs/design-system.md`.
+
+### Aba Terrenos redesenhada (2026-10-28)
+
+Três direções no mesmo canvas da Início (fileira "Aba Terrenos"): T1 lista com saúde, T2 mapa dos terrenos e T3 cartões de campo. A escolhida foi a **T1**, a mais leve: a T2 punha um segundo mapa (WebView) na aba.
+
+- **Topo claro**: "Seus Terrenos", botão **Novo** e três totais: hectares (só as áreas informadas), culturas ativas (cada cultura plantada conta; soja + trigo no mesmo terreno = 2) e análises conclusivas nos últimos 30 dias. Sem terrenos, os totais somem e entra um cartão de "Nenhum terreno ainda".
+- **Lista escura**: um cartão por terreno, com:
+  - **selo da região**: "Doença por perto" ou "Sem doença por perto", pela mesma regra do mapa e da Início (`useProximidade`: 15 km, 7 dias). "Sem diagnóstico" quando o terreno não tem soja ativa. Enquanto a busca da região não volta, ou se ela falhar, **o selo não aparece**: "não sei" não pode virar "nenhuma doença". Para isso o `useProximidade` passou a devolver `null` enquanto calcula.
+  - culturas ativas, quantas análises nos 30 dias, a % saudável e uma barra saudável × doença (inconclusivas fora das contas, como na Início);
+  - a **última análise**, de até um ano, inclusive inconclusiva, com a cor da doença. Terreno sem soja e sem histórico mostra "O diagnóstico por foto ainda é só para soja."
+- **Ordem "o mais afetado primeiro"**: mais análises com doença nos 30 dias, depois a análise mais recente, depois o nome. Terrenos sem cultura diagnosticável vão por último. Usa só os dados do próprio usuário, para a lista **não pular** quando a busca da região chega depois.
+- Tocar no cartão abre o detalhe (`/terreno/[id]`, que segue com o visual antigo). Ao fim da lista fica "Cadastrar outro terreno".
+- **Dados**: `features/terrenos/fonte.ts` lê `GET /terrenos` e `GET /registros/meus?dias=365`, e o `features/terrenos/resumo.ts` (função pura) monta tudo. Registros de terrenos arquivados ficam fora da aba. A classificação do registro (doença, saudável ou inconclusivo) foi para `utils/diagnostico.ts`, compartilhada com a Início.
+
+### Comentários nas ocorrências (2026-12-05)
+
+Quem mora perto de uma ocorrência confirma, corrige ou alerta. Protótipo validado no canvas https://claude.ai/artifact/H3oyE6JdBzQbRR1imWisRF; plano e rodada de perguntas no documento "Phytora — Plano de implementação dos comentários" (Claude Docs), com **todas as recomendações aceitas** (Q1–Q9). O lado da API está no `v2-proposta.md` do `PhytoraAPI/`.
+
+- **Onde** (Q1): dentro do detalhe da ocorrência, abaixo do cartão de localização; o campo de escrever fica **fixo no pé** da folha, fora da rolagem.
+- **Quem aparece**: selo "Autor do registro" (tom novo `realce`, o lima da marca) ou "Produtor" (neutro); "Você · …" nos próprios, com a lixeira. Nunca o nome.
+- **Data** (Q3): `formatarMomento` em `utils/formatar.ts`: "hoje às 14:30", "ontem às 09:10", "02/12 às 14:30" (de outro ano, com o ano).
+- **Excluir** (Q4): confirmação na própria linha (Cancelar / Excluir), definitivo.
+- **Atualização** (Q8): a conversa carrega ao abrir o detalhe e de novo depois de cada envio. Sem tempo real.
+- **Contador**: pílula com o balão e o total na linha da lista, escondida quando é zero. A `TelaMapa` guarda os totais alterados no detalhe até a próxima carga do feed (que já traz a contagem do servidor), para a linha bater com o detalhe ao voltar. Sem total alterado, o mapa recebe o mesmo array e não redesenha os marcadores.
+- **Sem rede**: o texto só sai do campo depois que a API aceita; o erro aparece acima do campo.
+- **`CampoTexto`** novo no design system (Q6): multilinha, contador, legenda e acessório (o botão de enviar).
+- **Arquivos**: `features/comentarios/` (`useComentarios`, `SecaoComentarios` com `ListaComentarios` e `CampoComentario`, `ItemComentario`), `services/comentarios.ts`; `DetalheRegistro` e `LinhaRegistro` em `ConteudoFolha.tsx`.
+
+**Desvio do plano no teclado (Q7)**: o `KeyboardAvoidingView` não serve aqui. No Android o app é edge-to-edge (a janela não encolhe com o teclado, segundo o guia de teclado do Expo), e o `KeyboardAvoidingView` só ajusta o próprio layout, sem alcançar a `Folha`, que é uma view absoluta movida por `translateY`. A solução continua só com o React Native, sem biblioteca nova: a `Folha` escuta o módulo `Keyboard`, mede a própria base na janela (numa view irmã sem animação) e encolhe a área de conteúdo pela parte coberta. Ao focar o campo, a `TelaMapa` abre a folha na altura máxima. O `react-native-keyboard-controller` ficou de fora: o guia do Expo diz que ele não vem no Expo Go, e a página do SDK 56 diz que vem.
+
+**Correção na `Folha`**: a área de conteúdo descontava só a alça, não o cabeçalho (título e período), então os últimos ~100 px ficavam fora da tela. Nas listas isso escondia as últimas linhas; com o campo fixo no pé, esconderia o campo. Agora o cabeçalho é medido (`onLayout`) e descontado.
+
+**Validação**: `tsc` sem erro novo (só o antigo `/explore` do template), bundle Android gerado, `formatarMomento` testado em 6 casos. **Falta o roteiro no aparelho** ("Comentários nas ocorrências" em `como-testar.md`).
+
+### Tela de resultado do diagnóstico redesenhada (2026-12-05)
+
+Três direções no canvas https://claude.ai/artifact/97nxLRbg5VNQRdDBDpdwDh (A laudo claro, B campo escuro, C foco na foto); ele escolheu a **B**, que continua o visual da Início. O `diagnosis.tsx` (ainda da v1, com cores soltas e o `Button` antigo) virou só a leitura dos parâmetros; a tela está em `features/diagnostico/`, toda pelo design system.
+
+- **Topo claro** (creme): voltar, foto da folha (a URL da API no salvo; o arquivo local na análise rápida, que agora o `camera.tsx` passa como `foto`), selo do tipo, nome e "terreno · cultura · quando" (o `foto.tsx` passa `terreno_nome`). Embaixo, se foi salvo e onde aparece no mapa (pelo município ou pelo ponto exato, conforme o modo anônimo da conta).
+- **Painel escuro** (`temaEscuro`): anel de confiança (lima; âmbar no inconclusivo), "Como reconhecer", "O que fazer agora", "O modelo também considerou" e o aviso de que o diagnóstico por foto é uma triagem.
+- **Estados** (não estavam no protótipo; decididos na implementação):
+  - **inconclusivo** (salvo com `inconclusivo` ou análise rápida abaixo de 60%, o mesmo limiar da API): título "Inconclusivo", selo "Confiança baixa", aviso de que fica fora do mapa e dos alertas, cartão "Como tirar uma foto melhor" e as previsões; botão "Tirar outra foto";
+  - **folha saudável**: selo "Sem doença" verde, o que o modelo procurou e "Continue de olho";
+  - **análise rápida**: "não salva", com convite para entrar (convidado) ou para diagnosticar pelo terreno (logado); botões "Analisar outra foto" e "Voltar para a tela inicial".
+- Classe que o app não conhece (modelo mais novo) aparece como inconclusiva. Os textos de cada doença ficaram em `features/diagnostico/conteudo.ts`; a montagem (`resultado.ts`) é pura e foi testada em 9 casos.
+- **Validação**: `tsc` sem erro novo. Bundle não gerado nesta rodada (memória da máquina no limite); **falta ver no aparelho** os quatro estados.
 
 ## 6. Perguntas em aberto
 

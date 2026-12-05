@@ -1,4 +1,10 @@
+// Um import por peso: o índice do pacote puxaria os 18 arquivos para o bundle.
+import { Poppins_400Regular } from '@expo-google-fonts/poppins/400Regular';
+import { Poppins_500Medium } from '@expo-google-fonts/poppins/500Medium';
+import { Poppins_600SemiBold } from '@expo-google-fonts/poppins/600SemiBold';
+import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -8,6 +14,16 @@ import { TemaProvider } from '@/design-system';
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  // Expo Go não embute fontes no build: a Poppins é carregada aqui, e nada
+  // aparece antes (o Texto do design system já pede as famílias dela). Se o
+  // carregamento falhar, o app segue com a fonte do sistema.
+  const [fontesProntas, erroFontes] = useFonts({
+    Poppins_400Regular,
+    Poppins_500Medium,
+    Poppins_600SemiBold,
+    Poppins_700Bold,
+  });
+  if (!fontesProntas && !erroFontes) return null;
 
   // GestureHandlerRootView: os gestos da folha do mapa (design system) precisam dele na raiz.
   return (

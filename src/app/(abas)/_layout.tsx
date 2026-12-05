@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Camera, Map as IconeMapa, MapPin, User } from 'lucide-react-native';
+import { Camera, House, Map as IconeMapa, MapPin, User } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { criarEstilos, useTema } from '@/design-system';
@@ -13,14 +13,15 @@ const useEstilos = criarEstilos((t) => ({
     borderRadius: 26,
     borderWidth: 4,
     borderColor: t.abas.fundo,
-    backgroundColor: t.cores.destaque,
+    backgroundColor: t.cores.realce,
     alignItems: 'center',
     justifyContent: 'center',
   },
 }));
 
-// Abas de quem está logado. O modo convidado (Análise Rápida sem conta) não
-// passa por aqui. A aba Alertas entra na etapa 9a.
+// Abas de quem está logado; a Início é a primeira tela depois do login. O
+// modo convidado (Análise Rápida sem conta) não passa por aqui. A aba Alertas
+// entra na etapa 9a.
 export default function AbasLayout() {
   const tema = useTema();
   const estilos = useEstilos();
@@ -34,8 +35,18 @@ export default function AbasLayout() {
         tabBarStyle: { backgroundColor: tema.abas.fundo, borderTopColor: tema.abas.fundo },
         tabBarActiveTintColor: tema.abas.ativo,
         tabBarInactiveTintColor: tema.abas.inativo,
+        tabBarLabelStyle: { fontFamily: tema.tipografia.familia.medio },
+        headerTitleStyle: { fontFamily: tema.tipografia.familia.seminegrito },
       }}
     >
+      <Tabs.Screen
+        name="inicio"
+        options={{
+          title: 'Início',
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => <House color={color} size={size} />,
+        }}
+      />
       <Tabs.Screen
         name="mapa"
         options={{
@@ -44,13 +55,7 @@ export default function AbasLayout() {
           tabBarIcon: ({ color, size }) => <IconeMapa color={color} size={size} />,
         }}
       />
-      <Tabs.Screen
-        name="terrenos"
-        options={{
-          title: 'Terrenos',
-          tabBarIcon: ({ color, size }) => <MapPin color={color} size={size} />,
-        }}
-      />
+      {/* Terceira de cinco: fica no meio da barra. */}
       <Tabs.Screen
         name="diagnosticar"
         options={{
@@ -58,9 +63,17 @@ export default function AbasLayout() {
           headerShown: false,
           tabBarIcon: () => (
             <View style={estilos.centro}>
-              <Camera color={tema.cores.primaria} size={24} />
+              <Camera color={tema.cores.textoSobreRealce} size={24} />
             </View>
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="terrenos"
+        options={{
+          title: 'Terrenos',
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => <MapPin color={color} size={size} />,
         }}
       />
       <Tabs.Screen

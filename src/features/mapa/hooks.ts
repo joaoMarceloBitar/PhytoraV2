@@ -8,7 +8,7 @@ import { areaAoRedor, proximidadeDoTerreno, type ProximidadeDoTerreno } from './
 import type { Area, Filtros, RegistroPublico, ResumoMunicipio } from './tipos';
 
 type Dados =
-  | { modo: 'pontos'; registros: RegistroPublico[] }
+  | { modo: 'pontos'; registros: RegistroPublico[]; truncado: boolean }
   | { modo: 'panorama'; resumos: ResumoMunicipio[] };
 
 /**
@@ -30,7 +30,7 @@ export function useRegistrosDaArea(area: Area | null, filtros: Filtros, panorama
 
     const pedido = panorama
       ? fonteRegistros.resumirPorMunicipio(area, filtros).then((resumos): Dados => ({ modo: 'panorama', resumos }))
-      : fonteRegistros.buscarRegistros(area, filtros).then((registros): Dados => ({ modo: 'pontos', registros }));
+      : fonteRegistros.buscarRegistros(area, filtros).then((resultado): Dados => ({ modo: 'pontos', ...resultado }));
 
     pedido
       .then((novos) => {
@@ -46,15 +46,18 @@ export function useRegistrosDaArea(area: Area | null, filtros: Filtros, panorama
       });
   }, [area, filtros, panorama]);
 
-  return { dados, carregando, erro, demonstracao: fonteRegistros.demonstracao };
+  return { dados, carregando, erro };
 }
 
 /**
  * Doenças perto de cada terreno do usuário (15 km, 7 dias), independente da
  * área que está na tela. Ordenado pelo terreno com mais registros por perto.
+ * Nulo enquanto calcula para os terrenos atuais, ou se a busca falhou: "não
+ * sei" não pode aparecer como "nenhuma doença por perto".
  */
-export function useProximidade(terrenos: TerrenoOutput[]): ProximidadeDoTerreno[] {
-  const [resultado, setResultado] = useState<ProximidadeDoTerreno[]>([]);
+export function useProximidade(terrenos: TerrenoOutput[]): ProximidadeDoTerreno[] | null {
+  // Guarda para quais terrenos o resultado foi calculado.
+  const [resultado, setResultado] = useState<{ chave: string; lista: ProximidadeDoTerreno[] | null } | null>(null);
   // Recalcula só quando os terrenos ou as culturas deles mudam.
   const chave = terrenos
     .map((t) => `${t.id_terreno}:${t.culturas_ativas.map((c) => c.id_cultura_plantada).join('+')}`)
@@ -65,7 +68,7 @@ export function useProximidade(terrenos: TerrenoOutput[]): ProximidadeDoTerreno[
     const filtros: Filtros = { dias: DIAS_ALERTA as 7, doenca: 'todas', saudaveis: false };
     Promise.all(
       terrenos.map(async (terreno) => {
-        const registros = await fonteRegistros.buscarRegistros(
+        const { registros } = await fonteRegistros.buscarRegistros(
           areaAoRedor(terreno.localizacao, RAIO_ALERTA_KM),
           filtros,
         );
@@ -74,12 +77,13 @@ export function useProximidade(terrenos: TerrenoOutput[]): ProximidadeDoTerreno[
     )
       .then((lista) => {
         if (!ativo) return;
-        setResultado(
-          lista.filter((p): p is ProximidadeDoTerreno => p !== null).sort((a, b) => b.total - a.total),
-        );
+        setResultado({
+          chave,
+          lista: lista.filter((p): p is ProximidadeDoTerreno => p !== null).sort((a, b) => b.total - a.total),
+        });
       })
       .catch(() => {
-        if (ativo) setResultado([]);
+        if (ativo) setResultado({ chave, lista: null });
       });
     return () => {
       ativo = false;
@@ -88,5 +92,5 @@ export function useProximidade(terrenos: TerrenoOutput[]): ProximidadeDoTerreno[
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
 
-  return resultado;
+  return resultado?.chave === chave ? resultado.lista : null;
 }

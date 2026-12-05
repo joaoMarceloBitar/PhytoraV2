@@ -21,7 +21,13 @@ export type Tema = {
     textoSobrePrimaria: string;
     primaria: string;
     primariaSuave: string;
-    destaque: string;
+    /** Fundo das áreas de marca (o topo creme da Início). */
+    fundoMarca: string;
+    /** Preenchimento que chama o olho: botão central das abas, cartão de destaque. */
+    realce: string;
+    /** O realce translúcido: halos e decorações. */
+    realceSuave: string;
+    textoSobreRealce: string;
     erro: string;
     sobreposicao: string;
   };
@@ -41,6 +47,8 @@ export type Tema = {
     aviso: ParDeCores;
     perigo: ParDeCores;
     info: ParDeCores;
+    /** O lima da marca: destaca um papel ("Autor do registro") entre selos neutros. */
+    realce: ParDeCores;
   };
   mapa: {
     terreno: string;
@@ -74,7 +82,10 @@ export const temaPadrao: Tema = {
     textoSobrePrimaria: paleta.branco,
     primaria: paleta.verde800,
     primariaSuave: paleta.verde100,
-    destaque: paleta.areia,
+    fundoMarca: paleta.creme,
+    realce: paleta.lima,
+    realceSuave: 'rgba(176, 209, 130, 0.45)',
+    textoSobreRealce: paleta.verde900,
     erro: paleta.vermelho,
     sobreposicao: 'rgba(21, 33, 27, 0.82)',
   },
@@ -97,6 +108,7 @@ export const temaPadrao: Tema = {
     aviso: { fundo: paleta.ambarClaro, texto: paleta.ambarEscuro },
     perigo: { fundo: paleta.vermelhoClaro, texto: paleta.vermelho },
     info: { fundo: paleta.azulClaro, texto: paleta.azul },
+    realce: { fundo: paleta.lima, texto: paleta.verde900 },
   },
   mapa: {
     terreno: paleta.verde800,
@@ -106,13 +118,55 @@ export const temaPadrao: Tema = {
     grupo: paleta.verde800,
   },
   abas: {
-    fundo: paleta.verde800,
-    ativo: paleta.branco,
-    inativo: 'rgba(217, 217, 217, 0.65)',
+    fundo: paleta.verde950,
+    ativo: paleta.lima,
+    inativo: paleta.cinza300,
   },
   espaco,
   raio,
   tipografia,
   sombra,
   alvoToque,
+};
+
+/**
+ * Superfícies escuras (a parte de baixo da Início). Não é um "modo escuro" do
+ * app inteiro: é usado em trechos de tela, com `<TemaProvider tema={temaEscuro}>`,
+ * e os componentes do design system se adaptam sozinhos.
+ */
+export const temaEscuro: Tema = {
+  ...temaPadrao,
+  nome: 'escuro',
+  cores: {
+    fundo: paleta.verde900,
+    superficie: paleta.verde800,
+    superficieSuave: paleta.verdeNoite,
+    borda: 'rgba(217, 217, 217, 0.2)',
+    texto: paleta.creme,
+    textoSecundario: paleta.cinza300,
+    textoSobrePrimaria: paleta.verde900,
+    primaria: paleta.lima,
+    primariaSuave: 'rgba(176, 209, 130, 0.14)',
+    fundoMarca: paleta.creme,
+    realce: paleta.lima,
+    realceSuave: 'rgba(176, 209, 130, 0.18)',
+    textoSobreRealce: paleta.verde900,
+    erro: paleta.salmao,
+    sobreposicao: 'rgba(14, 23, 18, 0.85)',
+  },
+  doenca: {
+    ferrugem: { cor: paleta.laranjaSobreEscuro, suave: 'rgba(242, 166, 90, 0.14)' },
+    mancha_alvo: { cor: paleta.roxoSobreEscuro, suave: 'rgba(201, 179, 238, 0.14)' },
+    mosaico: { cor: paleta.azulSobreEscuro, suave: 'rgba(140, 200, 224, 0.14)' },
+    septoria: { cor: paleta.marromSobreEscuro, suave: 'rgba(217, 179, 140, 0.14)' },
+    saudavel: { cor: paleta.lima, suave: 'rgba(176, 209, 130, 0.14)' },
+  },
+  tom: {
+    neutro: { fundo: 'rgba(217, 217, 217, 0.12)', texto: paleta.cinza300 },
+    sucesso: { fundo: 'rgba(176, 209, 130, 0.14)', texto: paleta.lima },
+    aviso: { fundo: 'rgba(242, 166, 90, 0.14)', texto: paleta.laranjaSobreEscuro },
+    perigo: { fundo: 'rgba(255, 180, 168, 0.14)', texto: paleta.salmao },
+    info: { fundo: 'rgba(140, 200, 224, 0.14)', texto: paleta.azulSobreEscuro },
+    realce: { fundo: paleta.lima, texto: paleta.verde900 },
+  },
 };

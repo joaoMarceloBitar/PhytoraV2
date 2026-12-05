@@ -24,12 +24,13 @@ export type RegistroPublico = {
   cultura: string;
   data_registro: string;
   confianca: number;
-  /** Relativa ao endereço da API; nula nos dados de demonstração. */
-  foto_url: string | null;
+  /** Relativa ao endereço da API. */
+  foto_url: string;
   /** `municipio`: conta anônima; `localizacao` é o centro do município. */
   precisao: 'exato' | 'municipio';
   localizacao: Localizacao;
   municipio: MunicipioOutput | null;
+  total_comentarios: number;
 };
 
 /** Contagem de um município, para o panorama com o mapa afastado. */
@@ -50,3 +51,21 @@ export type GrupoAproximado = {
   centro: Localizacao;
   registros: RegistroPublico[];
 };
+
+/**
+ * Pedaço do mapa na tela: centro e tamanho em graus. Mesmo formato do
+ * `Region` do react-native-maps, mas sem depender dele (o mapa tem dois
+ * motores, ver componentes/MapaRegiao.tsx).
+ */
+export type Regiao = {
+  latitude: number;
+  longitude: number;
+  latitudeDelta: number;
+  longitudeDelta: number;
+};
+
+/** O que a tela pode mandar o mapa fazer, qualquer que seja o motor. */
+export interface ControleMapa {
+  /** Leva o mapa até a região, animando por `duracaoMs` (0 = sem animação). */
+  animarPara(regiao: Regiao, duracaoMs: number): void;
+}

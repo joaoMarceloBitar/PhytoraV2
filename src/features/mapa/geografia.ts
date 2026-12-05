@@ -1,17 +1,16 @@
-import type { Region } from 'react-native-maps';
-
 import type { ChaveDoenca } from '@/design-system';
 import type { Localizacao, TerrenoOutput } from '@/types/api';
+import { temCulturaComDiagnostico } from '@/utils/diagnostico';
 import { distanciaKm } from '@/utils/geo';
 
 import { DIAS_ALERTA, RAIO_ALERTA_KM } from './constantes';
-import type { Area, GrupoAproximado, RegistroPublico } from './tipos';
+import type { Area, GrupoAproximado, RegistroPublico, Regiao } from './tipos';
 
 const KM_POR_GRAU = 111.32;
 const DIA_MS = 86_400_000;
 
 /** Área visível do mapa, com uma margem para não buscar de novo a cada arrasto curto. */
-export function areaDaRegiao(regiao: Region, margem = 0.15): Area {
+export function areaDaRegiao(regiao: Regiao, margem = 0.15): Area {
   const meiaLat = (regiao.latitudeDelta / 2) * (1 + margem);
   const meiaLng = (regiao.longitudeDelta / 2) * (1 + margem);
   return {
@@ -69,8 +68,12 @@ export function terrenoMaisProximo(
 
 export type ProximidadeDoTerreno = {
   terreno: TerrenoOutput;
-  /** Doenças a até 15 km nos últimos 7 dias, a mais frequente primeiro. */
-  porDoenca: { chave: ChaveDoenca; nome: string; total: number; maisPertoKm: number }[];
+  /**
+   * Doenças a até 15 km nos últimos 7 dias, a mais frequente primeiro.
+   * `aproximado`: o registro mais perto é de conta anônima, e a distância é
+   * até o centro do município dele, não até a folha.
+   */
+  porDoenca: { chave: ChaveDoenca; nome: string; total: number; maisPertoKm: number; aproximado: boolean }[];
   total: number;
 };
 
@@ -84,7 +87,7 @@ export function proximidadeDoTerreno(
   registros: RegistroPublico[],
   agora = Date.now(),
 ): ProximidadeDoTerreno | null {
-  if (!terreno.culturas_ativas.some((c) => c.cultura.nome === 'soja')) return null;
+  if (!temCulturaComDiagnostico(terreno)) return null;
 
   const desde = agora - DIAS_ALERTA * DIA_MS;
   const porDoenca = new Map<ChaveDoenca, ProximidadeDoTerreno['porDoenca'][number]>();
@@ -92,12 +95,16 @@ export function proximidadeDoTerreno(
     if (!r.doenca || Date.parse(r.data_registro) < desde) continue;
     const km = distanciaKm(terreno.localizacao, r.localizacao);
     if (km > RAIO_ALERTA_KM) continue;
+    const aproximado = r.precisao === 'municipio';
     const atual = porDoenca.get(r.doenca.chave);
     if (atual) {
       atual.total++;
-      atual.maisPertoKm = Math.min(atual.maisPertoKm, km);
+      if (km < atual.maisPertoKm) {
+        atual.maisPertoKm = km;
+        atual.aproximado = aproximado;
+      }
     } else {
-      porDoenca.set(r.doenca.chave, { chave: r.doenca.chave, nome: r.doenca.nome, total: 1, maisPertoKm: km });
+      porDoenca.set(r.doenca.chave, { chave: r.doenca.chave, nome: r.doenca.nome, total: 1, maisPertoKm: km, aproximado });
     }
   }
 

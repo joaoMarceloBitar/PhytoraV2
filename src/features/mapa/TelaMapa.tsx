@@ -1,8 +1,6 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import type MapView from 'react-native-maps';
-import type { Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { criarEstilos, Folha } from '@/design-system';
@@ -23,17 +21,36 @@ import {
   RAIO_ALERTA_KM,
   ZOOM_INICIAL,
 } from './constantes';
-import { areaDaRegiao, separarPorPrecisao, terrenoMaisProximo } from './geografia';
+import { areaDaRegiao, separarPorPrecisao, terrenoMaisProximo, type ProximidadeDoTerreno } from './geografia';
 import { useProximidade, useRegistrosDaArea } from './hooks';
-import type { Area, Filtros, GrupoAproximado, Periodo, RegistroPublico, ResumoMunicipio } from './tipos';
+import type { Area, ControleMapa, Filtros, GrupoAproximado, Periodo, Regiao, RegistroPublico, ResumoMunicipio } from './tipos';
 
 type Selecao = { tipo: 'registro'; registro: RegistroPublico } | { tipo: 'grupo'; grupo: GrupoAproximado } | null;
 
 const ALTURA_RECOLHIDA = 230;
+/** A maior das 3 alturas da folha. */
+const INDICE_FOLHA_INTEIRA = 2;
 // Zoom que mostra o raio de 15 km inteiro.
 const ZOOM_DO_RAIO = (RAIO_ALERTA_KM * 2.4) / 111;
 const ZOOM_DO_MUNICIPIO = 0.25;
 const SEM_TERRENOS: TerrenoOutput[] = [];
+const SEM_PROXIMIDADES: ProximidadeDoTerreno[] = [];
+
+/**
+ * Outra tela pode abrir o mapa num ponto (ex: "Ver no mapa" da Início):
+ * `lat`, `lng` e `zoom` em graus; `foco` muda a cada pedido, para o mesmo
+ * ponto pedido de novo também recentralizar.
+ */
+type ParamsDoMapa = { lat?: string; lng?: string; zoom?: string; foco?: string };
+
+function regiaoDosParams(params: ParamsDoMapa): Regiao | null {
+  const latitude = Number(params.lat);
+  const longitude = Number(params.lng);
+  if (!params.lat || !params.lng || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  const zoom = Number(params.zoom);
+  const delta = Number.isFinite(zoom) && zoom > 0 ? zoom : ZOOM_INICIAL;
+  return { latitude, longitude, latitudeDelta: delta, longitudeDelta: delta };
+}
 
 const useEstilos = criarEstilos((t) => ({
   tela: { flex: 1, backgroundColor: t.cores.superficieSuave },
@@ -49,26 +66,42 @@ export default function TelaMapa() {
   const router = useRouter();
   const estilos = useEstilos();
   const insets = useSafeAreaInsets();
-  const mapa = useRef<MapView>(null);
+  const mapa = useRef<ControleMapa>(null);
 
   const { dados: terrenosCarregados } = useDadosDaTela(listarTerrenos);
   const terrenos = terrenosCarregados ?? SEM_TERRENOS;
 
-  // A região inicial é decidida uma vez: o primeiro terreno, ou o centro padrão.
-  const [regiaoInicial] = useState<Region>(() => ({
-    ...CENTRO_PADRAO,
-    latitudeDelta: ZOOM_INICIAL,
-    longitudeDelta: ZOOM_INICIAL,
-  }));
-  const centralizouNoTerreno = useRef(false);
+  const params = useLocalSearchParams<ParamsDoMapa>();
+
+  // A região inicial é decidida uma vez: o ponto pedido por outra tela, o
+  // primeiro terreno, ou o centro padrão.
+  const [regiaoInicial] = useState<Regiao>(
+    () => regiaoDosParams(params) ?? { ...CENTRO_PADRAO, latitudeDelta: ZOOM_INICIAL, longitudeDelta: ZOOM_INICIAL },
+  );
+  // Abriu já num ponto pedido: não pula para o terreno quando eles chegarem.
+  const centralizouNoTerreno = useRef(regiaoDosParams(params) !== null);
   useEffect(() => {
     const primeiro = terrenos[0];
     if (centralizouNoTerreno.current || !primeiro) return;
     centralizouNoTerreno.current = true;
-    mapa.current?.animateToRegion({ ...primeiro.localizacao, latitudeDelta: ZOOM_INICIAL, longitudeDelta: ZOOM_INICIAL }, 0);
+    mapa.current?.animarPara({ ...primeiro.localizacao, latitudeDelta: ZOOM_INICIAL, longitudeDelta: ZOOM_INICIAL }, 0);
   }, [terrenos]);
 
-  const [regiao, setRegiao] = useState<Region>(regiaoInicial);
+  // Pedidos com a tela já montada (a aba fica viva ao trocar de aba).
+  const ultimoFoco = useRef(params.foco);
+  useEffect(() => {
+    if (params.foco === ultimoFoco.current) return;
+    ultimoFoco.current = params.foco;
+    const pedida = regiaoDosParams(params);
+    if (!pedida) return;
+    centralizouNoTerreno.current = true;
+    setSelecao(null);
+    mapa.current?.animarPara(pedida, 400);
+    // `foco` muda a cada pedido; lat/lng/zoom vêm junto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.foco]);
+
+  const [regiao, setRegiao] = useState<Regiao>(regiaoInicial);
   const [area, setArea] = useState<Area | null>(() => areaDaRegiao(regiaoInicial));
   const [filtros, setFiltros] = useState<Filtros>({ dias: 30, doenca: 'todas', saudaveis: true });
   const [selecao, setSelecao] = useState<Selecao>(null);
@@ -80,16 +113,35 @@ export default function TelaMapa() {
   // Panorama por município: mapa afastado, ou pontos demais para a área.
   const [excesso, setExcesso] = useState(false);
   const panorama = regiao.latitudeDelta > LIMIAR_PANORAMA || excesso;
-  const { dados, carregando, erro, demonstracao } = useRegistrosDaArea(area, filtros, panorama);
+  const { dados, carregando, erro } = useRegistrosDaArea(area, filtros, panorama);
   useEffect(() => {
-    if (dados?.modo === 'pontos' && dados.registros.length > LIMITE_DE_PONTOS) setExcesso(true);
+    if (dados?.modo === 'pontos' && (dados.truncado || dados.registros.length > LIMITE_DE_PONTOS)) setExcesso(true);
   }, [dados]);
 
-  const registros = dados?.modo === 'pontos' ? dados.registros : null;
+  // Totais de comentários alterados no detalhe (enviou ou excluiu) desde a
+  // última carga do feed. Uma carga nova já traz a contagem do servidor.
+  const [totaisComentarios, setTotaisComentarios] = useState<Record<string, number>>({});
+  useEffect(() => setTotaisComentarios((atuais) => (Object.keys(atuais).length ? {} : atuais)), [dados]);
+  const comTotalAtual = useCallback(
+    (r: RegistroPublico): RegistroPublico => {
+      const total = totaisComentarios[r.id_registro];
+      return total === undefined || total === r.total_comentarios ? r : { ...r, total_comentarios: total };
+    },
+    [totaisComentarios],
+  );
+  const mudarTotalComentarios = useCallback((idRegistro: string, total: number) => {
+    setTotaisComentarios((atuais) => (atuais[idRegistro] === total ? atuais : { ...atuais, [idRegistro]: total }));
+  }, []);
+
+  // Sem total alterado (o caso comum), o mesmo array: o mapa não redesenha os marcadores.
+  const registros = useMemo(() => {
+    if (dados?.modo !== 'pontos') return null;
+    return Object.keys(totaisComentarios).length === 0 ? dados.registros : dados.registros.map(comTotalAtual);
+  }, [dados, totaisComentarios, comTotalAtual]);
   const resumos = dados?.modo === 'panorama' ? dados.resumos : null;
   const { exatos, grupos } = useMemo(() => separarPorPrecisao(registros ?? []), [registros]);
 
-  const proximidades = useProximidade(terrenos);
+  const proximidades = useProximidade(terrenos) ?? SEM_PROXIMIDADES;
   const principal = proximidades[0] ?? null;
   const outrosComDoenca = Math.max(0, proximidades.filter((p) => p.total > 0).length - 1);
 
@@ -113,7 +165,7 @@ export default function TelaMapa() {
 
   // --- Ações ---------------------------------------------------------------------
 
-  const mudarRegiao = useCallback((nova: Region) => {
+  const mudarRegiao = useCallback((nova: Regiao) => {
     setRegiao(nova);
     setArea(areaDaRegiao(nova));
     // Aproximou de novo: volta a tentar os pontos.
@@ -132,7 +184,7 @@ export default function TelaMapa() {
 
   const selecionarMunicipio = useCallback((resumo: ResumoMunicipio) => {
     setExcesso(false);
-    mapa.current?.animateToRegion(
+    mapa.current?.animarPara(
       { ...resumo.centro, latitudeDelta: ZOOM_DO_MUNICIPIO, longitudeDelta: ZOOM_DO_MUNICIPIO },
       400,
     );
@@ -141,7 +193,7 @@ export default function TelaMapa() {
   const focarTerreno = useCallback((terreno: TerrenoOutput) => {
     setTerrenoEmFoco(terreno);
     setSelecao(null);
-    mapa.current?.animateToRegion({ ...terreno.localizacao, latitudeDelta: ZOOM_DO_RAIO, longitudeDelta: ZOOM_DO_RAIO }, 400);
+    mapa.current?.animarPara({ ...terreno.localizacao, latitudeDelta: ZOOM_DO_RAIO, longitudeDelta: ZOOM_DO_RAIO }, 400);
   }, []);
 
   const limparSelecao = useCallback(() => {
@@ -151,6 +203,8 @@ export default function TelaMapa() {
 
   const mudarDias = useCallback((dias: Periodo) => setFiltros((f) => ({ ...f, dias })), []);
   const verLista = useCallback(() => setIndiceFolha(1), []);
+  // Comentar: a folha inteira, para caber o teclado e a conversa.
+  const abrirFolhaInteira = useCallback(() => setIndiceFolha(INDICE_FOLHA_INTEIRA), []);
 
   const diagnosticar = useCallback(
     (terreno: TerrenoOutput) => {
@@ -210,13 +264,16 @@ export default function TelaMapa() {
         proximidade={proximidades.find((p) => p.terreno.id_terreno === distanciaSelecionado?.terreno.id_terreno) ?? null}
         onVoltar={limparSelecao}
         onDiagnosticar={temSoja ? diagnosticar : null}
+        onTotalComentariosMudou={mudarTotalComentarios}
+        onFocarComentario={abrirFolhaInteira}
       />
     );
   } else if (selecao?.tipo === 'grupo') {
     const { grupo } = selecao;
     conteudo = (
       <ListaRegistros
-        registros={grupo.registros}
+        // O grupo é uma foto de quando foi tocado: os totais vêm do estado atual.
+        registros={grupo.registros.map(comTotalAtual)}
         distancia={distancia}
         onSelecionar={selecionarRegistro}
         onVoltar={limparSelecao}
@@ -277,7 +334,6 @@ export default function TelaMapa() {
             carregando={carregando}
             dias={filtros.dias}
             onMudarDias={mudarDias}
-            demonstracao={demonstracao}
           />
         }
       >
