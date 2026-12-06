@@ -4,15 +4,10 @@ import CampoData from '@/components/CampoData';
 import TextField from '@/components/TextField';
 import { calcularSafra, hojeIso, paraIso, paraTela } from '@/utils/datas';
 
-/**
- * Estado da data de plantio e da safra. A safra acompanha a data enquanto o
- * usuário não a editar à mão; depois disso, fica como ele escreveu.
- */
 export function usePlantio(inicial?: { data_plantio: string; safra: string }) {
   const dataInicial = inicial?.data_plantio ?? hojeIso();
   const [dataTexto, setDataTexto] = useState(paraTela(dataInicial));
   const [safra, setSafra] = useState(inicial?.safra ?? calcularSafra(dataInicial));
-  // Uma safra salva que não bate com a regra foi escolhida pelo usuário.
   const [safraManual, setSafraManual] = useState(
     inicial ? inicial.safra !== calcularSafra(inicial.data_plantio) : false,
   );
@@ -28,7 +23,6 @@ export function usePlantio(inicial?: { data_plantio: string; safra: string }) {
     setSafraManual(true);
   }
 
-  /** Dados prontos para a API, ou o erro do campo de data. */
   function validar():
     | { ok: true; dados: { data_plantio: string; safra: string } }
     | { ok: false; erro: string } {

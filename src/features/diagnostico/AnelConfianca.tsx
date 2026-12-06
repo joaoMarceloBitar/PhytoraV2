@@ -4,7 +4,6 @@ import Svg, { Circle } from 'react-native-svg';
 import { Texto, useTema } from '@/design-system';
 
 type AnelConfiancaProps = {
-  /** De 0 a 1. */
   confianca: number;
   cor: string;
   tamanho?: number;
@@ -12,7 +11,6 @@ type AnelConfiancaProps = {
 
 const ESPESSURA = 10;
 
-/** A confiança do modelo como um anel, com o percentual no meio. */
 export default function AnelConfianca({ confianca, cor, tamanho = 96 }: AnelConfiancaProps) {
   const tema = useTema();
   const raio = (tamanho - ESPESSURA) / 2;
@@ -36,7 +34,6 @@ export default function AnelConfianca({ confianca, cor, tamanho = 96 }: AnelConf
           fill="none"
           strokeLinecap="round"
           strokeDasharray={`${volta * Math.min(1, Math.max(0, confianca))} ${volta}`}
-          // Começa no topo e anda no sentido horário.
           transform={`rotate(-90 ${tamanho / 2} ${tamanho / 2})`}
         />
       </Svg>

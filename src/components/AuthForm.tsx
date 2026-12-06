@@ -13,14 +13,11 @@ import { COLORS } from '@/constants/colors';
 type AuthFormProps = {
   title: string;
   subtitle: string;
-  /** Erro geral do formulário (credenciais, rede...). */
   erro?: string;
   children: ReactNode;
-  /** Botões, exibidos abaixo do erro geral. */
   actions: ReactNode;
 };
 
-/** Moldura comum das telas de login e cadastro. */
 export default function AuthForm({ title, subtitle, erro, children, actions }: AuthFormProps) {
   return (
     <KeyboardAvoidingView

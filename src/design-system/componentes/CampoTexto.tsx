@@ -8,13 +8,9 @@ type CampoTextoProps = {
   valor: string;
   onMudar: (texto: string) => void;
   placeholder?: string;
-  /** Limite de caracteres; mostra o contador "N/limite" embaixo. */
   limite?: number;
-  /** Texto depois do contador (ex: "seu nome não aparece"). */
   legenda?: string;
-  /** Elemento à direita do campo, alinhado embaixo (ex: botão de enviar). */
   acessorio?: ReactNode;
-  /** Linhas visíveis antes de o campo passar a rolar. */
   maxLinhas?: number;
   editavel?: boolean;
   onFocus?: () => void;
@@ -30,7 +26,6 @@ const useEstilos = criarEstilos((t) => ({
     borderRadius: t.raio.lg,
     backgroundColor: t.cores.superficie,
     paddingHorizontal: t.espaco.md,
-    // Borda de 1 a 2 px no foco sem o texto pular: o padding compensa.
     paddingVertical: t.espaco.sm,
   },
   focada: { borderWidth: 2, borderColor: t.cores.primaria, paddingHorizontal: t.espaco.md - 1, paddingVertical: t.espaco.sm - 1 },
@@ -45,11 +40,6 @@ const useEstilos = criarEstilos((t) => ({
   rodape: { marginTop: t.espaco.xs, paddingHorizontal: t.espaco.xs },
 }));
 
-/**
- * Campo de texto livre, de várias linhas, com contador de caracteres. O
- * limite vai no `maxLength` do TextInput, que conta como o Zod da API
- * (unidades UTF-16), então o contador e a validação do servidor batem.
- */
 export default function CampoTexto({
   valor,
   onMudar,

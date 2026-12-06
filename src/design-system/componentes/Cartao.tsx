@@ -5,7 +5,6 @@ import { criarEstilos } from '../TemaProvider';
 
 type CartaoProps = {
   children: ReactNode;
-  /** `suave`: fundo levemente tingido, para blocos de informação dentro de uma folha. */
   variante?: 'superficie' | 'suave';
   elevado?: boolean;
   onPress?: () => void;

@@ -16,7 +16,6 @@ export default function EncerrarCulturaScreen() {
   const router = useRouter();
   const { id, nome, data_plantio } = useLocalSearchParams<Parametros>();
 
-  // Hoje por padrão; dá para pôr uma data anterior (colheita registrada depois).
   const [dataTexto, setDataTexto] = useState(paraTela(hojeIso()));
   const [enviando, setEnviando] = useState(false);
   const [erros, setErros] = useState<ErrosDoFormulario>({ campos: {} });

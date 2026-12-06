@@ -12,7 +12,6 @@ import { DIAS_DO_RESUMO, type Campos, type Estatisticas } from '../resumo';
 type VisaoGeralProps = {
   campos: Campos;
   estatisticas: Estatisticas;
-  /** O terreno com mais doença por perto, como no cartão do mapa. */
   proximidade: ProximidadeDoTerreno | null;
   onCadastrarTerreno: () => void;
   onVerRegiao: (terreno: TerrenoOutput) => void;
@@ -72,7 +71,6 @@ function plural(n: number, um: string, varios: string) {
   return `${n} ${n === 1 ? um : varios}`;
 }
 
-/** Números dos campos do usuário: saúde das análises, área, semanas e região. */
 function VisaoGeral({ campos, estatisticas: e, proximidade, onCadastrarTerreno, onVerRegiao }: VisaoGeralProps) {
   const tema = useTema();
   const estilos = useEstilos();

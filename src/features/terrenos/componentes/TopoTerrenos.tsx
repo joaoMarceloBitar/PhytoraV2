@@ -8,9 +8,7 @@ import { Botao, criarEstilos, Texto, useTema } from '@/design-system';
 import { DIAS_DO_RESUMO, type ResumoTerrenos } from '../resumo';
 
 type TopoTerrenosProps = {
-  /** Espaço da barra de status. */
   margemTopo: number;
-  /** Nulo enquanto carrega ou sem terrenos: os números não aparecem. */
   totais: ResumoTerrenos['totais'] | null;
   onNovo: () => void;
 };
@@ -19,7 +17,6 @@ const useEstilos = criarEstilos((t) => ({
   topo: {
     backgroundColor: t.cores.fundoMarca,
     paddingHorizontal: t.espaco.xl,
-    // Espaço para a parte escura subir por cima, com os cantos arredondados.
     paddingBottom: t.espaco.xxxl * 2,
     gap: t.espaco.xl,
     overflow: 'hidden',
@@ -46,7 +43,6 @@ function Total({ valor, rotulo }: { valor: string; rotulo: string }) {
   );
 }
 
-/** Parte clara da aba Terrenos: título, botão de cadastro e os totais. */
 function TopoTerrenos({ margemTopo, totais, onNovo }: TopoTerrenosProps) {
   const tema = useTema();
   const estilos = useEstilos();

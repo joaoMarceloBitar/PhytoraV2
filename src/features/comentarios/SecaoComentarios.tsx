@@ -33,11 +33,8 @@ const useEstilos = criarEstilos((t) => ({
   enviarInativo: { backgroundColor: t.cores.borda },
 }));
 
-// --- A conversa (rola junto com o detalhe) ---------------------------------------
-
 type ListaComentariosProps = Pick<EstadoComentarios, 'comentarios' | 'erroCarga' | 'excluindo' | 'excluir' | 'recarregar'>;
 
-/** Cabeçalho "Comentários · N", estado vazio e a conversa em ordem cronológica. */
 export const ListaComentarios = memo(function ListaComentarios({
   comentarios,
   erroCarga,
@@ -96,17 +93,10 @@ export const ListaComentarios = memo(function ListaComentarios({
   );
 });
 
-// --- O campo de escrever (fixo no pé do detalhe) ---------------------------------
-
 type CampoComentarioProps = Pick<EstadoComentarios, 'enviando' | 'erroAcao' | 'enviar'> & {
-  /** O campo ganhou foco: a tela abre a folha inteira para caber o teclado. */
   onFocar?: () => void;
 };
 
-/**
- * Campo com contador e botão de enviar. O texto só some depois que a API
- * aceita: sem rede, ele continua no campo para tentar de novo.
- */
 export const CampoComentario = memo(function CampoComentario({ enviando, erroAcao, enviar, onFocar }: CampoComentarioProps) {
   const estilos = useEstilos();
   const tema = useTema();

@@ -21,7 +21,6 @@ function cores(tema: Tema, tom: TomSelo): ParDeCores {
   return tema.tom[tom as keyof Tema['tom']];
 }
 
-/** Rótulo curto de estado: "Ponto exato", "Confiança 87%", nível de risco. */
 export default function Selo({ rotulo, tom = 'neutro', pilula }: { rotulo: string; tom?: TomSelo; pilula?: boolean }) {
   const tema = useTema();
   const estilos = useEstilos();

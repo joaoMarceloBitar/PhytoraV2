@@ -2,7 +2,6 @@ import { Redirect } from 'expo-router';
 
 import { useAuth } from '@/contexts/AuthContext';
 
-// Ponto de entrada e de retorno: o router volta para cá quando um guard muda.
 export default function Index() {
   const { status } = useAuth();
 

@@ -8,14 +8,11 @@ import { RAIO_ALERTA_KM } from '../constantes';
 import type { MapaRegiaoProps } from './MapaRegiao';
 import { MarcadorGrupo, MarcadorMunicipio, MarcadorRegistro, MarcadorTerreno } from './Marcadores';
 
-// Esconde comércio e transporte: menos ruído em volta dos registros e menos
-// coisa para o Google Maps desenhar.
 const ESTILO_DO_MAPA: MapStyleElement[] = [
   { featureType: 'poi', stylers: [{ visibility: 'off' }] },
   { featureType: 'transit', stylers: [{ visibility: 'off' }] },
 ];
 
-/** Motor Google Maps (react-native-maps). Só desenha: os dados e a seleção vêm de fora (TelaMapa). */
 function MapaGoogle({
   ref,
   regiaoInicial,
@@ -36,8 +33,6 @@ function MapaGoogle({
 }: MapaRegiaoProps) {
   const tema = useTema();
   const maior = resumos ? Math.max(1, ...resumos.map((r) => r.total)) : 1;
-  // No Android, aplicar `mapPadding` antes de o Google Maps inicializar
-  // derruba o app (setMapPadding numa referência nula). Só depois do onMapReady.
   const [pronto, setPronto] = useState(false);
   const mapa = useRef<MapView>(null);
   useImperativeHandle(ref, () => ({

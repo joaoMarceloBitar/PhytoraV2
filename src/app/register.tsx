@@ -8,15 +8,12 @@ import TextField from '@/components/TextField';
 import { useAuth } from '@/contexts/AuthContext';
 import { errosDoFormulario, type ErrosDoFormulario } from '@/utils/erros';
 
-// Campos da primeira etapa: se a API recusar algum deles, o cadastro volta
-// para ela para mostrar o erro no campo.
 const CAMPOS_DA_CONTA = ['nome', 'email', 'senha'];
 
 export default function RegisterScreen() {
   const router = useRouter();
   const { cadastrar } = useAuth();
 
-  // Duas etapas na mesma tela: a senha não passa por parâmetro de rota.
   const [etapa, setEtapa] = useState<'conta' | 'privacidade'>('conta');
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
@@ -34,7 +31,6 @@ export default function RegisterScreen() {
     setEnviando(true);
     setErros({ campos: {} });
     try {
-      // O cadastro já devolve a sessão: o usuário sai daqui logado.
       await cadastrar(nome, email, senha, modoAnonimo);
     } catch (erro) {
       const novos = errosDoFormulario(erro);

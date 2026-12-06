@@ -27,15 +27,10 @@ const ROTULO_DO_PAPEL = { autor_registro: 'Autor do registro', produtor: 'Produt
 
 type ItemComentarioProps = {
   comentario: ComentarioOutput;
-  /** Exclusão deste comentário em andamento. */
   excluindo: boolean;
   onExcluir: (idComentario: string) => void;
 };
 
-/**
- * Um comentário: o papel de quem escreveu (nunca o nome), quando, o texto e,
- * se for do próprio usuário, a lixeira com confirmação na própria linha.
- */
 export default memo(function ItemComentario({ comentario, excluindo, onExcluir }: ItemComentarioProps) {
   const estilos = useEstilos();
   const tema = useTema();

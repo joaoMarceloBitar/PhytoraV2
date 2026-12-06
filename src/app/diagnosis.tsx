@@ -11,13 +11,6 @@ import { resultadoDaAnalise, resultadoDoRegistro, type Resultado } from '@/featu
 import type { DiagnosticResponse } from '@/services/inference';
 import type { RegistroOutput } from '@/types/api';
 
-/**
- * Resultado do diagnóstico. Dois caminhos chegam aqui:
- * - `registro`: diagnóstico salvo (POST /registros), vindo de /diagnostico/foto,
- *   com `terreno_nome`;
- * - `diagnosis`: análise rápida (POST /infer, não salva), vinda de /camera,
- *   com `foto` (o arquivo local).
- */
 type Params = { registro?: string; diagnosis?: string; foto?: string; terreno_nome?: string };
 
 function lerJson<T>(texto: string | undefined): T | null {
@@ -46,7 +39,6 @@ export default function Diagnostico() {
   let principal: AcaoResultado;
   let secundaria: AcaoResultado;
   if (registro) {
-    // A tela da foto volta limpa: "outra folha" é só voltar.
     principal = {
       titulo: resultado.categoria === 'inconclusivo' ? 'Tirar outra foto' : 'Diagnosticar outra folha',
       onPress: () => router.back(),
@@ -57,7 +49,6 @@ export default function Diagnostico() {
     };
   } else {
     principal = { titulo: 'Analisar outra foto', onPress: () => router.back() };
-    // A primeira tela da pilha: welcome para convidado, as abas para quem está logado.
     secundaria = { titulo: 'Voltar para a tela inicial', onPress: () => router.dismissAll() };
   }
 
@@ -75,7 +66,6 @@ export default function Diagnostico() {
   );
 }
 
-/** Parâmetro ausente ou ilegível: nada para mostrar, só o caminho de volta. */
 function SemResultado({ onVoltar }: { onVoltar: () => void }) {
   const tema = useTema();
   const insets = useSafeAreaInsets();

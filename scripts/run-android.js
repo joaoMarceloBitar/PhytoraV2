@@ -1,22 +1,5 @@
 #!/usr/bin/env node
 
-/**
- * Compila e instala o app Android (`expo run:android`) usando o JDK que vem
- * com o Android Studio (JBR), sem depender do JAVA_HOME global da máquina —
- * ele pode apontar para um JDK novo demais para o Gradle do Android.
- *
- * Ordem de escolha do JDK:
- *   1. variável PHYTORA_JAVA_HOME, se definida;
- *   2. JBR do Android Studio no local padrão do sistema;
- *   3. o JAVA_HOME que já estiver no ambiente.
- *
- * Além dele, o build precisa de um JDK 17 instalado (o plugin Gradle do React
- * Native compila com `jvmToolchain(17)`); o Gradle o encontra sozinho.
- *
- * Também define ANDROID_HOME, se faltar, com o local padrão do SDK.
- * Argumentos extras são repassados: `npm run android -- --device`.
- */
-
 const { spawn } = require("child_process");
 const fs = require("fs");
 const os = require("os");

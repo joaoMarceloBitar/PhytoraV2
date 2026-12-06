@@ -62,11 +62,8 @@ const useEstilos = criarEstilos((t) => ({
 
 const nomeDoRegistro = (r: RegistroPublico) => r.doenca?.nome ?? NOME_SAUDAVEL;
 
-// --- Cabeçalho fixo (arrasta a folha) -----------------------------------------
-
 type CabecalhoProps = {
   titulo: string;
-  /** Nova área carregando: os dados antigos continuam na tela. */
   carregando: boolean;
   dias: Periodo;
   onMudarDias: (dias: Periodo) => void;
@@ -87,8 +84,6 @@ export const CabecalhoFolha = memo(function CabecalhoFolha({ titulo, carregando,
     </View>
   );
 });
-
-// --- Folha recolhida: o resumo da área ------------------------------------------
 
 type DestaqueProps = { registro: RegistroPublico; km: number; terreno: TerrenoOutput };
 
@@ -152,13 +147,10 @@ export const ResumoArea = memo(function ResumoArea({ registros, destaque, onSele
   );
 });
 
-// --- Lista de registros ---------------------------------------------------------
-
 type Distancia = { km: number; terreno: TerrenoOutput } | null;
 
 type ListaRegistrosProps = {
   registros: RegistroPublico[];
-  /** Distância de cada registro até o terreno do usuário mais perto. */
   distancia: (r: RegistroPublico) => Distancia;
   onSelecionar: (registro: RegistroPublico) => void;
   titulo?: string;
@@ -228,7 +220,6 @@ export const ListaRegistros = memo(function ListaRegistros({
   const estilos = useEstilos();
   const tema = useTema();
 
-  // Recentes (janela da regra de alerta) primeiro; dentro de cada grupo, o mais perto primeiro.
   const limite = Date.now() - DIAS_ALERTA * 86_400_000;
   const ordenar = (a: RegistroPublico, b: RegistroPublico) =>
     (distancia(a)?.km ?? Infinity) - (distancia(b)?.km ?? Infinity);
@@ -284,18 +275,13 @@ export const ListaRegistros = memo(function ListaRegistros({
   );
 });
 
-// --- Registro selecionado -------------------------------------------------------
-
 type DetalheRegistroProps = {
   registro: RegistroPublico;
   distancia: Distancia;
-  /** Proximidade do terreno mais perto, para dizer quantos casos da mesma doença há em volta. */
   proximidade: ProximidadeDoTerreno | null;
   onVoltar: () => void;
   onDiagnosticar: ((terreno: TerrenoOutput) => void) | null;
-  /** A quantidade de comentários mudou (carregou, enviou ou excluiu). */
   onTotalComentariosMudou: (idRegistro: string, total: number) => void;
-  /** O campo de comentário ganhou foco: a tela abre a folha inteira. */
   onFocarComentario: () => void;
 };
 
@@ -317,7 +303,6 @@ export const DetalheRegistro = memo(function DetalheRegistro({
 
   return (
     <View style={estilos.detalhe}>
-      {/* "handled": com o teclado aberto, o primeiro toque na lixeira ou no Voltar já age. */}
       <ScrollView contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
         <Pressable accessibilityRole="button" onPress={onVoltar} style={estilos.voltar}>
           <ChevronLeft size={20} color={tema.cores.primaria} />
@@ -386,7 +371,6 @@ export const DetalheRegistro = memo(function DetalheRegistro({
           recarregar={comentarios.recarregar}
         />
       </ScrollView>
-      {/* key: tocar noutro marcador com o detalhe aberto troca a ocorrência; o texto digitado não vai junto. */}
       <CampoComentario
         key={registro.id_registro}
         enviando={comentarios.enviando}
@@ -397,8 +381,6 @@ export const DetalheRegistro = memo(function DetalheRegistro({
     </View>
   );
 });
-
-// --- Panorama: municípios com mais registros ------------------------------------
 
 type ResumoPanoramaProps = {
   resumos: ResumoMunicipio[];

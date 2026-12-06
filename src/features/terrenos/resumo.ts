@@ -8,42 +8,29 @@ import {
 } from '@/utils/diagnostico';
 import { formatarArea, formatarMunicipio, formatarNomeCultura } from '@/utils/formatar';
 
-/** Janela das análises de cada terreno (a mesma da Início). */
 export const DIAS_DO_RESUMO = 30;
 
 const DIA_MS = 86_400_000;
 const dois = (n: number) => String(n).padStart(2, '0');
 
-/**
- * Doença a até 15 km nos últimos 7 dias (regra do mapa). `semDiagnostico`:
- * nenhuma cultura ativa que o modelo reconhece. `verificando`: a busca da
- * região ainda não voltou (ou falhou), e o selo não aparece.
- */
 export type SituacaoTerreno = 'doencaPorPerto' | 'semDoencaPorPerto' | 'semDiagnostico' | 'verificando';
 
 export type ResumoTerreno = {
   terreno: TerrenoOutput;
-  /** "Santa Maria/RS · 18 ha" */
   detalhes: string;
-  /** "Soja", "Trigo". */
   culturas: string[];
   situacao: SituacaoTerreno;
-  /** Casos por perto, quando `situacao` é `doencaPorPerto`. */
   casosPorPerto: number;
-  /** Análises conclusivas nos últimos 30 dias (as inconclusivas ficam fora das contas). */
   analises: { total: number; saudaveis: number; comDoenca: number; percentualSaudavel: number | null };
-  /** A análise mais recente do terreno, inclusive inconclusiva. */
   ultima: { nome: string; categoria: CategoriaRegistro; data: string } | null;
 };
 
 export type ResumoTerrenos = {
   totais: {
-    /** Soma das áreas informadas; nulo se nenhum terreno tem. */
     areaHa: number | null;
     culturasAtivas: number;
     analises: number;
   };
-  /** O mais afetado primeiro. */
   terrenos: ResumoTerreno[];
 };
 
@@ -100,12 +87,6 @@ function resumoDoTerreno(
   };
 }
 
-/**
- * Ordem da lista: primeiro quem teve mais análises com doença no período,
- * depois a análise mais recente; terrenos sem cultura diagnosticável por
- * último. Usa só os dados do próprio usuário, para a lista não pular quando
- * a busca da região chega depois.
- */
 function maisAfetadoPrimeiro(a: ResumoTerreno, b: ResumoTerreno, ultimaData: Map<string, number>): number {
   const semA = a.situacao === 'semDiagnostico' ? 1 : 0;
   const semB = b.situacao === 'semDiagnostico' ? 1 : 0;
@@ -117,10 +98,6 @@ function maisAfetadoPrimeiro(a: ResumoTerreno, b: ResumoTerreno, ultimaData: Map
   );
 }
 
-/**
- * Tudo que a aba Terrenos mostra, a partir dos terrenos ativos, dos registros
- * do usuário (os mais recentes primeiro) e da proximidade de doenças.
- */
 export function resumirTerrenos(
   terrenos: TerrenoOutput[],
   registros: RegistroOutput[],
@@ -129,7 +106,6 @@ export function resumirTerrenos(
 ): ResumoTerrenos {
   const desde = agora - DIAS_DO_RESUMO * DIA_MS;
 
-  // Registros de terrenos arquivados ficam de fora: não há cartão para eles.
   const porTerreno = new Map<string, RegistroOutput[]>(terrenos.map((t) => [t.id_terreno, []]));
   for (const r of registros) porTerreno.get(r.id_terreno)?.push(r);
 
@@ -144,7 +120,6 @@ export function resumirTerrenos(
 
   return {
     totais: {
-      // Arredonda para uma casa: 12.3 + 24.2 não vira 36.50000000000001.
       areaHa: comArea.length > 0 ? Math.round(area * 10) / 10 : null,
       culturasAtivas: terrenos.reduce((soma, t) => soma + t.culturas_ativas.length, 0),
       analises: resumos.reduce((soma, r) => soma + r.analises.total, 0),

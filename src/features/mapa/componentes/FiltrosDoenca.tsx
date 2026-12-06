@@ -15,7 +15,6 @@ const useEstilos = criarEstilos((t) => ({
   linha: { gap: t.espaco.sm, paddingHorizontal: t.espaco.lg, paddingVertical: t.espaco.xs },
 }));
 
-/** Fila rolável de filtros sobre o mapa: uma doença (ou todas) e folhas saudáveis. */
 function FiltrosDoenca({ filtros, onMudar }: FiltrosDoencaProps) {
   const tema = useTema();
   const estilos = useEstilos();

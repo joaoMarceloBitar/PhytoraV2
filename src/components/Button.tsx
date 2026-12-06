@@ -11,7 +11,6 @@ type ButtonProps = {
 
   icon?: ReactNode;
 
-  /** Mostra um indicador no lugar do texto e bloqueia novos toques. */
   loading?: boolean;
 
   disabled?: boolean;

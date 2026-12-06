@@ -18,11 +18,6 @@ import { distanciaKm, formatarDistancia } from '@/utils/geo';
 
 type Foto = { uri: string; largura: number; altura: number; origem: OrigemFoto };
 
-/**
- * Foto do diagnóstico que fica salvo. Da câmera, o registro usa o GPS do
- * momento (ou o ponto do terreno, se o GPS falhar); da galeria, sempre o
- * ponto do terreno, porque a foto pode ter sido tirada em outro lugar.
- */
 export default function FotoDiagnosticoScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<ParamsDiagnostico>();
@@ -34,7 +29,6 @@ export default function FotoDiagnosticoScreen() {
 
   const [foto, setFoto] = useState<Foto | null>(null);
   const [enviando, setEnviando] = useState(false);
-  // Se o envio falhar, a foto fica na tela para tentar de novo.
   const [erro, setErro] = useState<string | null>(null);
 
   async function tirarFoto() {
@@ -98,7 +92,6 @@ export default function FotoDiagnosticoScreen() {
         origem_foto: foto.origem,
         gps: posicao ?? undefined,
       });
-      // Volta ao estado inicial: "Diagnosticar outra" no resultado volta aqui.
       setFoto(null);
       gps.descartar();
       router.push({

@@ -7,7 +7,6 @@ import type {
 
 import { requisicao } from './api';
 
-/** Catálogo fixo (público na API). */
 export function listarCulturas(): Promise<CulturaOutput[]> {
   return requisicao<CulturaOutput[]>('/culturas');
 }
@@ -34,7 +33,6 @@ export function editarCultura(
   });
 }
 
-/** Encerrada não reabre. `encerradaEm` em `AAAA-MM-DD`. */
 export function encerrarCultura(id: string, encerradaEm: string): Promise<CulturaPlantadaOutput> {
   return requisicao<CulturaPlantadaOutput>(`/culturas-plantadas/${id}/encerrar`, {
     method: 'POST',

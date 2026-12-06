@@ -19,14 +19,11 @@ type TerrenoSalvo = {
 };
 
 type FormularioTerrenoProps = {
-  /** Ausente = cadastro novo, que já começa lendo o GPS. */
   terreno?: TerrenoSalvo;
   textoBotao: string;
-  /** Lança o erro da API para o formulário mostrar. */
   onSalvar: (dados: TerrenoInput) => Promise<void>;
 };
 
-/** "12,5" → 12.5; vazio → null; texto que não é número → undefined. */
 function lerArea(texto: string): number | null | undefined {
   const limpo = texto.trim().replace(',', '.');
   if (limpo === '') return null;
@@ -45,7 +42,6 @@ export default function FormularioTerreno({ terreno, textoBotao, onSalvar }: For
   const [enviando, setEnviando] = useState(false);
   const [erros, setErros] = useState<ErrosDoFormulario>({ campos: {} });
 
-  // Cadastro novo: a localização é obrigatória, então já começa pedindo.
   useEffect(() => {
     if (!terreno) obter();
   }, [terreno, obter]);

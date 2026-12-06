@@ -1,12 +1,9 @@
 import { alvoToque, espaco, paleta, raio, sombra, tipografia } from './tokens';
 
-/** Par de cores para fundo e texto de um selo ou faixa. */
 export type ParDeCores = { fundo: string; texto: string };
 
-/** Cores de uma categoria no mapa: o marcador e um fundo suave para listas. */
 export type CorDeCategoria = { cor: string; suave: string };
 
-/** Chaves das doenças, iguais à `chave_modelo` da API. */
 export type ChaveDoenca = 'ferrugem' | 'mancha_alvo' | 'mosaico' | 'septoria';
 
 export type Tema = {
@@ -21,33 +18,26 @@ export type Tema = {
     textoSobrePrimaria: string;
     primaria: string;
     primariaSuave: string;
-    /** Fundo das áreas de marca (o topo creme da Início). */
     fundoMarca: string;
-    /** Preenchimento que chama o olho: botão central das abas, cartão de destaque. */
     realce: string;
-    /** O realce translúcido: halos e decorações. */
     realceSuave: string;
     textoSobreRealce: string;
     erro: string;
     sobreposicao: string;
   };
-  /** Cor de cada doença no mapa. Letras e nomes ficam no domínio, não no tema. */
   doenca: Record<ChaveDoenca, CorDeCategoria> & { saudavel: CorDeCategoria };
-  /** Selos de nível de risco e de proximidade. */
   risco: {
     alto: ParDeCores;
     moderado: ParDeCores;
     baixo: ParDeCores;
     indisponivel: ParDeCores;
   };
-  /** Tons de selo genéricos. */
   tom: {
     neutro: ParDeCores;
     sucesso: ParDeCores;
     aviso: ParDeCores;
     perigo: ParDeCores;
     info: ParDeCores;
-    /** O lima da marca: destaca um papel ("Autor do registro") entre selos neutros. */
     realce: ParDeCores;
   };
   mapa: {
@@ -69,7 +59,6 @@ export type Tema = {
   alvoToque: number;
 };
 
-/** Tema atual do app: superfícies claras sobre a marca verde. */
 export const temaPadrao: Tema = {
   nome: 'padrao',
   cores: {
@@ -129,11 +118,6 @@ export const temaPadrao: Tema = {
   alvoToque,
 };
 
-/**
- * Superfícies escuras (a parte de baixo da Início). Não é um "modo escuro" do
- * app inteiro: é usado em trechos de tela, com `<TemaProvider tema={temaEscuro}>`,
- * e os componentes do design system se adaptam sozinhos.
- */
 export const temaEscuro: Tema = {
   ...temaPadrao,
   nome: 'escuro',

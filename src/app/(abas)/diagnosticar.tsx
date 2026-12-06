@@ -6,9 +6,6 @@ import Button from '@/components/Button';
 import { COLORS } from '@/constants/colors';
 import { useAuth } from '@/contexts/AuthContext';
 
-// Aba Diagnosticar (centro). "Diagnosticar e salvar" vira registro no mapa;
-// a Análise Rápida continua disponível para testar sem salvar.
-// Ainda no visual antigo: migrar para o design system (docs/design-system.md).
 export default function DiagnosticarScreen() {
   const router = useRouter();
   const { usuario } = useAuth();

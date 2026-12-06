@@ -10,8 +10,6 @@ import { editarCultura } from '@/services/culturas';
 import { errosDoFormulario, type ErrosDoFormulario } from '@/utils/erros';
 import { formatarNomeCultura } from '@/utils/formatar';
 
-// A API não tem GET de uma cultura plantada: os dados atuais vêm do detalhe
-// do terreno pelos parâmetros da rota.
 type Parametros = { id: string; nome: string; data_plantio: string; safra: string };
 
 export default function EditarCulturaScreen() {

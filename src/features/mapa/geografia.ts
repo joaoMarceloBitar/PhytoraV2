@@ -9,7 +9,6 @@ import type { Area, GrupoAproximado, RegistroPublico, Regiao } from './tipos';
 const KM_POR_GRAU = 111.32;
 const DIA_MS = 86_400_000;
 
-/** Área visível do mapa, com uma margem para não buscar de novo a cada arrasto curto. */
 export function areaDaRegiao(regiao: Regiao, margem = 0.15): Area {
   const meiaLat = (regiao.latitudeDelta / 2) * (1 + margem);
   const meiaLng = (regiao.longitudeDelta / 2) * (1 + margem);
@@ -21,7 +20,6 @@ export function areaDaRegiao(regiao: Regiao, margem = 0.15): Area {
   };
 }
 
-/** Quadrado que contém o círculo de `km` em volta do ponto. */
 export function areaAoRedor(ponto: Localizacao, km: number): Area {
   const dLat = km / KM_POR_GRAU;
   const dLng = km / (KM_POR_GRAU * Math.cos((ponto.latitude * Math.PI) / 180));
@@ -33,7 +31,6 @@ export function areaAoRedor(ponto: Localizacao, km: number): Area {
   };
 }
 
-/** Separa os registros com ponto exato dos anônimos, que viram um marcador por município e doença. */
 export function separarPorPrecisao(registros: RegistroPublico[]): {
   exatos: RegistroPublico[];
   grupos: GrupoAproximado[];
@@ -53,7 +50,6 @@ export function separarPorPrecisao(registros: RegistroPublico[]): {
   return { exatos, grupos: [...grupos.values()] };
 }
 
-/** O terreno do usuário mais perto de um ponto, com a distância. */
 export function terrenoMaisProximo(
   ponto: Localizacao,
   terrenos: TerrenoOutput[],
@@ -68,20 +64,10 @@ export function terrenoMaisProximo(
 
 export type ProximidadeDoTerreno = {
   terreno: TerrenoOutput;
-  /**
-   * Doenças a até 15 km nos últimos 7 dias, a mais frequente primeiro.
-   * `aproximado`: o registro mais perto é de conta anônima, e a distância é
-   * até o centro do município dele, não até a folha.
-   */
   porDoenca: { chave: ChaveDoenca; nome: string; total: number; maisPertoKm: number; aproximado: boolean }[];
   total: number;
 };
 
-/**
- * Doenças perto de um terreno na janela da regra de alerta. Por enquanto só
- * proximidade e frequência: o clima entra no cálculo na etapa 8. As doenças
- * do modelo são de soja, então só terrenos com soja ativa são avaliados.
- */
 export function proximidadeDoTerreno(
   terreno: TerrenoOutput,
   registros: RegistroPublico[],

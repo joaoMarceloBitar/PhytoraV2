@@ -3,7 +3,6 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Button from '@/components/Button';
 import { COLORS } from '@/constants/colors';
 
-/** Tela inteira carregando. */
 export function Carregando() {
   return (
     <View style={styles.centro}>
@@ -12,7 +11,6 @@ export function Carregando() {
   );
 }
 
-/** Tela inteira com erro e o botão de tentar de novo. */
 export function ErroComRetentativa({
   mensagem,
   onTentarDeNovo,

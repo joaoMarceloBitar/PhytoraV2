@@ -5,20 +5,11 @@ import { comentar, excluirComentario, listarComentarios } from '@/services/comen
 import type { ComentarioOutput } from '@/types/api';
 import { errosDoFormulario } from '@/utils/erros';
 
-/** Uma mensagem só para a tela, de um erro geral ou do campo `texto`. */
 function mensagemDoErro(erro: unknown): string {
   const { geral, campos } = errosDoFormulario(erro);
   return campos.texto ?? geral ?? 'Algo deu errado. Tente novamente.';
 }
 
-/**
- * A conversa de uma ocorrência. Carrega quando o detalhe abre e de novo
- * depois de cada envio, para trazer o que os outros escreveram nesse meio
- * tempo. Sem atualização em tempo real.
- *
- * `onTotalMudou` avisa a tela quando a quantidade muda, para o contador da
- * linha na lista bater com o detalhe ao voltar.
- */
 export function useComentarios(idRegistro: string, onTotalMudou?: (idRegistro: string, total: number) => void) {
   const [comentarios, setComentarios] = useState<ComentarioOutput[] | null>(null);
   const [erroCarga, setErroCarga] = useState<string | null>(null);
@@ -26,7 +17,6 @@ export function useComentarios(idRegistro: string, onTotalMudou?: (idRegistro: s
   const [enviando, setEnviando] = useState(false);
   const [excluindo, setExcluindo] = useState<string | null>(null);
 
-  // Ocorrência atual: resposta que chega de uma ocorrência anterior é descartada.
   const atual = useRef(idRegistro);
   atual.current = idRegistro;
   const avisar = useRef(onTotalMudou);
@@ -57,7 +47,6 @@ export function useComentarios(idRegistro: string, onTotalMudou?: (idRegistro: s
     if (total !== null) avisar.current?.(idRegistro, total);
   }, [idRegistro, total]);
 
-  /** Devolve se deu certo, para o campo só se limpar depois de enviado. */
   const enviar = useCallback(
     async (texto: string): Promise<boolean> => {
       setEnviando(true);
@@ -85,7 +74,6 @@ export function useComentarios(idRegistro: string, onTotalMudou?: (idRegistro: s
       setComentarios((lista) => lista?.filter((c) => c.id_comentario !== idComentario) ?? null);
       setErroAcao(null);
     } catch (e) {
-      // 404: já não existe (outro aparelho apagou); some da tela do mesmo jeito.
       if (e instanceof ErroApi && e.status === 404) {
         setComentarios((lista) => lista?.filter((c) => c.id_comentario !== idComentario) ?? null);
       } else {

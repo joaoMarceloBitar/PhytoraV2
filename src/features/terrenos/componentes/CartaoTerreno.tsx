@@ -62,7 +62,6 @@ function plural(n: number, um: string, varios: string) {
   return `${n} ${n === 1 ? um : varios}`;
 }
 
-/** Leitura em voz alta do cartão inteiro, na ordem em que ele aparece. */
 function descricao(r: ResumoTerreno): string {
   const partes = [r.terreno.nome, r.detalhes];
   if (r.situacao !== 'verificando') partes.push(SELOS[r.situacao].rotulo);
@@ -74,7 +73,6 @@ function descricao(r: ResumoTerreno): string {
   return partes.join('. ');
 }
 
-/** Um terreno na lista: situação da região, culturas, saúde das análises e a última. */
 function CartaoTerreno({ resumo: r, onAbrir }: CartaoTerrenoProps) {
   const tema = useTema();
   const estilos = useEstilos();

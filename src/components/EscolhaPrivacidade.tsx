@@ -3,17 +3,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { COLORS } from '@/constants/colors';
 
 type EscolhaPrivacidadeProps = {
-  /** `null` enquanto a pessoa não escolheu: nada vem marcado. */
   modoAnonimo: boolean | null;
   onEscolher: (modoAnonimo: boolean) => void;
   erro?: string;
 };
 
-/**
- * Aviso sobre a exposição dos diagnósticos no mapa e a escolha do modo da
- * conta. A escolha é obrigatória e sem opção pré-marcada: é a concordância
- * explícita da pessoa com o que outras pessoas vão ver.
- */
 export default function EscolhaPrivacidade({ modoAnonimo, onEscolher, erro }: EscolhaPrivacidadeProps) {
   return (
     <View style={styles.container}>

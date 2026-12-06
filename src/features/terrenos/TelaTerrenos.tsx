@@ -61,10 +61,6 @@ const useEstilos = criarEstilos((t) => ({
   },
 }));
 
-/**
- * Aba Terrenos: o topo é claro (tema padrão) e a lista é escura (temaEscuro),
- * como na Início. Cada cartão mostra a saúde do terreno; tocar abre o detalhe.
- */
 export default function TelaTerrenos() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -112,9 +108,6 @@ export default function TelaTerrenos() {
     </TemaProvider>
   );
 }
-
-// Os pedaços abaixo ficam dentro do temaEscuro: os estilos deles leem o tema
-// do contexto, por isso não podem ser criados no componente da tela.
 
 function Lista({
   itens,
@@ -165,7 +158,6 @@ function Separador() {
   return <View style={estilos.separador} />;
 }
 
-/** Começo da parte escura, que sobe por cima do topo claro. */
 function CabecalhoDaLista({ total }: { total: number | null }) {
   const estilos = useEstilos();
   return (

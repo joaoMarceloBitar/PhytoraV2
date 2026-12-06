@@ -1,41 +1,32 @@
 import type { Localizacao, RegistroOutput, TerrenoOutput } from '@/types/api';
 import { categoriaDoRegistro, nomeDoResultado, type CategoriaRegistro } from '@/utils/diagnostico';
 
-/** Janela das estatísticas da Início. */
 export const DIAS_DO_RESUMO = 30;
-/** Semanas no gráfico (a mais recente termina hoje). */
 export const SEMANAS_DO_GRAFICO = 5;
-/** Registros no histórico da Início. */
 export const ITENS_DO_HISTORICO = 5;
 
 const DIA_MS = 86_400_000;
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 export type Semana = {
-  /** Primeiro dia da semana, `DD/MM`. */
   rotulo: string;
   saudaveis: number;
   comDoenca: number;
 };
 
 export type Estatisticas = {
-  /** Análises conclusivas no período (as inconclusivas ficam fora das contas). */
   total: number;
   saudaveis: number;
   comDoenca: number;
   inconclusivas: number;
-  /** Quantas doenças diferentes apareceram. */
   doencasDiferentes: number;
-  /** 0–100, ou nulo sem análises conclusivas. */
   percentualSaudavel: number | null;
   semanas: Semana[];
 };
 
 export type Campos = {
   terrenos: number;
-  /** Soma dos terrenos com área informada; nulo se nenhum tem. */
   areaHa: number | null;
-  /** Município do primeiro terreno, para o cabeçalho. */
   municipio: string | null;
 };
 
@@ -43,20 +34,16 @@ export type { CategoriaRegistro };
 
 export type ItemHistorico = {
   id: string;
-  /** "26" e "out". */
   dia: string;
   mes: string;
-  /** "26/10 · 09:42" */
   quando: string;
   nome: string;
   categoria: CategoriaRegistro;
   terreno: string;
   cultura: string;
-  /** "87%" */
   confianca: string;
   fotoUrl: string;
   localizacao: Localizacao;
-  /** Fora do mapa público: sem "Ver no mapa". */
   noMapa: boolean;
 };
 
@@ -75,8 +62,6 @@ function estatisticas(registros: RegistroOutput[], agora: number): Estatisticas 
   let inconclusivas = 0;
   const doencas = new Set<string>();
 
-  // Semanas de 7 dias contadas para trás a partir de amanhã 00:00, assim a
-  // mais recente inclui hoje inteiro.
   const hoje = new Date(agora);
   const fimDeHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1).getTime();
   const semanas: Semana[] = Array.from({ length: SEMANAS_DO_GRAFICO }, (_, i) => {
@@ -121,7 +106,6 @@ function campos(terrenos: TerrenoOutput[]): Campos {
   const primeiro = terrenos[0]?.municipio;
   return {
     terrenos: terrenos.length,
-    // Arredonda para uma casa: 12.3 + 24.2 não vira 36.50000000000001.
     areaHa: comArea.length > 0 ? Math.round(area * 10) / 10 : null,
     municipio: primeiro?.nome ?? null,
   };
@@ -136,7 +120,6 @@ function itemDoHistorico(r: RegistroOutput, nomesDosTerrenos: Map<string, string
     quando: `${dois(d.getDate())}/${dois(d.getMonth() + 1)} · ${dois(d.getHours())}:${dois(d.getMinutes())}`,
     nome: nomeDoResultado(r),
     categoria: categoriaDoRegistro(r),
-    // Terreno arquivado não volta em /terrenos, mas o registro continua dele.
     terreno: nomesDosTerrenos.get(r.id_terreno) ?? 'Terreno arquivado',
     cultura: r.cultura.nome,
     confianca: `${Math.round(r.confianca * 100)}%`,
@@ -146,10 +129,6 @@ function itemDoHistorico(r: RegistroOutput, nomesDosTerrenos: Map<string, string
   };
 }
 
-/**
- * Tudo que a Início mostra, a partir dos registros do usuário (os mais
- * recentes primeiro) e dos terrenos ativos.
- */
 export function resumirInicio(
   registros: RegistroOutput[],
   terrenos: TerrenoOutput[],
@@ -163,7 +142,6 @@ export function resumirInicio(
   };
 }
 
-/** "Terça, 28 de outubro" no relógio do aparelho. */
 export function dataPorExtenso(agora = new Date()): string {
   const dias = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
   const meses = [

@@ -11,13 +11,7 @@ type Dados =
   | { modo: 'pontos'; registros: RegistroPublico[]; truncado: boolean }
   | { modo: 'panorama'; resumos: ResumoMunicipio[] };
 
-/**
- * Registros da área visível (ou o resumo por município, com o mapa afastado).
- * Os dados anteriores ficam na tela enquanto a nova busca não volta, para os
- * marcadores não piscarem; respostas que chegam fora de ordem são descartadas.
- */
 export function useRegistrosDaArea(area: Area | null, filtros: Filtros, panorama: boolean) {
-  // Nulo até a primeira resposta chegar.
   const [dados, setDados] = useState<Dados | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState(false);
@@ -49,16 +43,8 @@ export function useRegistrosDaArea(area: Area | null, filtros: Filtros, panorama
   return { dados, carregando, erro };
 }
 
-/**
- * Doenças perto de cada terreno do usuário (15 km, 7 dias), independente da
- * área que está na tela. Ordenado pelo terreno com mais registros por perto.
- * Nulo enquanto calcula para os terrenos atuais, ou se a busca falhou: "não
- * sei" não pode aparecer como "nenhuma doença por perto".
- */
 export function useProximidade(terrenos: TerrenoOutput[]): ProximidadeDoTerreno[] | null {
-  // Guarda para quais terrenos o resultado foi calculado.
   const [resultado, setResultado] = useState<{ chave: string; lista: ProximidadeDoTerreno[] | null } | null>(null);
-  // Recalcula só quando os terrenos ou as culturas deles mudam.
   const chave = terrenos
     .map((t) => `${t.id_terreno}:${t.culturas_ativas.map((c) => c.id_cultura_plantada).join('+')}`)
     .join('|');
@@ -88,7 +74,6 @@ export function useProximidade(terrenos: TerrenoOutput[]): ProximidadeDoTerreno[
     return () => {
       ativo = false;
     };
-    // `chave` resume `terrenos`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
 

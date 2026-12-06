@@ -15,7 +15,6 @@ import {
   formatarNomeCultura,
 } from '@/utils/formatar';
 
-/** Um diagnóstico salvo, visto pelo dono: foto grande e todos os detalhes. */
 export default function RegistroScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { dados, erro, carregando, tentarDeNovo } = useDadosDaTela(() => buscarRegistro(id));

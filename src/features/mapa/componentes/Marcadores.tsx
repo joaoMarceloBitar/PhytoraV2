@@ -10,12 +10,6 @@ import type { TerrenoOutput } from '@/types/api';
 import { letraDaDoenca, RAIO_APROXIMADO_M } from '../constantes';
 import type { GrupoAproximado, RegistroPublico, ResumoMunicipio } from '../tipos';
 
-/**
- * Marcadores com visual próprio são caros no Android quando ficam
- * acompanhando mudanças (`tracksViewChanges`): o mapa redesenha cada um a
- * cada quadro. Aqui eles acompanham só até o primeiro desenho, ou logo depois
- * de mudar de estado (ex: selecionado), e então congelam.
- */
 function useDesenhoEstavel(estado: unknown): boolean {
   const [acompanhar, setAcompanhar] = useState(true);
   useEffect(() => {
@@ -74,8 +68,6 @@ const useEstilos = criarEstilos((t) => ({
   },
 }));
 
-// --- Registro com ponto exato ------------------------------------------------
-
 type MarcadorRegistroProps = {
   registro: RegistroPublico;
   selecionado: boolean;
@@ -113,8 +105,6 @@ export const MarcadorRegistro = memo(function MarcadorRegistro({ registro, selec
     </Marker>
   );
 });
-
-// --- Registros anônimos: um marcador por município e doença ------------------
 
 type MarcadorGrupoProps = {
   grupo: GrupoAproximado;
@@ -164,8 +154,6 @@ export const MarcadorGrupo = memo(function MarcadorGrupo({ grupo, selecionado, o
   );
 });
 
-// --- Terreno do próprio usuário -----------------------------------------------
-
 type MarcadorTerrenoProps = {
   terreno: TerrenoOutput;
   onPress: (terreno: TerrenoOutput) => void;
@@ -192,8 +180,6 @@ export const MarcadorTerreno = memo(function MarcadorTerreno({ terreno, onPress 
   );
 });
 
-// --- Panorama: contagem por município -----------------------------------------
-
 type MarcadorMunicipioProps = {
   resumo: ResumoMunicipio;
   maior: number;
@@ -203,7 +189,6 @@ type MarcadorMunicipioProps = {
 export const MarcadorMunicipio = memo(function MarcadorMunicipio({ resumo, maior, onPress }: MarcadorMunicipioProps) {
   const estilos = useEstilos();
   const acompanhar = useDesenhoEstavel(resumo.total);
-  // Área do círculo proporcional à contagem, entre 32 e 64 px de diâmetro.
   const tamanho = Math.round(32 + 32 * Math.sqrt(resumo.total / Math.max(1, maior)));
 
   return (

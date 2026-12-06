@@ -2,7 +2,6 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import CulturaIcone from '@/components/CulturaIcone';
 
-/** Etiqueta pequena com o ícone e o nome da cultura (ex: na lista de terrenos). */
 export default function EtiquetaCultura({ nome }: { nome: string }) {
   return (
     <View style={styles.etiqueta}>

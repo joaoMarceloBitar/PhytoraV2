@@ -12,7 +12,6 @@ import type { CulturaPlantadaOutput, TerrenoOutput } from '@/types/api';
 import { formatarMunicipio, formatarNomeCultura } from '@/utils/formatar';
 import { CULTURA_COM_DIAGNOSTICO, paramsDoDiagnostico } from '@/utils/diagnostico';
 
-/** Primeiro passo do diagnóstico pelo Início: em qual terreno e cultura. */
 export default function EscolherCulturaScreen() {
   const router = useRouter();
   const { dados, erro, carregando, tentarDeNovo } = useDadosDaTela(listarTerrenos);

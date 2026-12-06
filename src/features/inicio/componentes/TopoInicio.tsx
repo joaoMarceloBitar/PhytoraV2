@@ -7,10 +7,8 @@ import { criarEstilos, Texto, useTema } from '@/design-system';
 import BotaoAnalisar from './BotaoAnalisar';
 
 type TopoInicioProps = {
-  /** Espaço da barra de status. */
   margemTopo: number;
   inicial: string;
-  /** "Terça, 28 de outubro · Santa Maria" */
   subtitulo: string;
   onAnalisar: () => void;
   onPerfil: () => void;
@@ -19,7 +17,6 @@ type TopoInicioProps = {
 const useEstilos = criarEstilos((t) => ({
   topo: {
     backgroundColor: t.cores.fundoMarca,
-    // Espaço para a parte escura subir por cima, com os cantos arredondados.
     paddingBottom: t.espaco.xxxl * 2,
     overflow: 'hidden',
   },
@@ -56,7 +53,6 @@ function Folha({ cor, estilo }: { cor: string; estilo: object }) {
   );
 }
 
-/** Parte clara da Início: marca, data e o botão de análise. */
 function TopoInicio({ margemTopo, inicial, subtitulo, onAnalisar, onPerfil }: TopoInicioProps) {
   const tema = useTema();
   const estilos = useEstilos();

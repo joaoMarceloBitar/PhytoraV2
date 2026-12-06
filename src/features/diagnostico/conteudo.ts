@@ -1,20 +1,12 @@
 import type { ChaveDoenca } from '@/design-system';
 
-/**
- * Abaixo deste valor o resultado é inconclusivo: fica fora do mapa e dos
- * alertas. O mesmo `REGISTRO_CONFIANCA_MINIMA` da API.
- */
 export const LIMIAR_CONFIANCA = 0.6;
 
-/** O que a tela diz de cada resultado conclusivo. */
 export type ConteudoDoResultado = {
-  /** Selo acima do nome: o tipo de problema. */
   tipo: string;
   resumo: string;
-  /** Título e itens do primeiro cartão. */
   tituloLista: string;
   itens: string[];
-  /** Título e passos do segundo cartão. */
   tituloPassos: string;
   passos: string[];
 };
@@ -95,7 +87,6 @@ export const CONTEUDO: Record<ChaveDoenca | 'saudavel', ConteudoDoResultado> = {
   },
 };
 
-/** Para o inconclusivo: o que muda o resultado é a foto. */
 export const DICAS_DE_FOTO = [
   'Chegue perto: a folha deve ocupar quase toda a foto',
   'Use luz natural, sem sombra forte nem flash',

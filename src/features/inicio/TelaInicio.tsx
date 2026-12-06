@@ -18,12 +18,8 @@ import { dataPorExtenso, resumirInicio, type ItemHistorico } from './resumo';
 
 const SEM_TERRENOS: TerrenoOutput[] = [];
 
-// Zoom (graus de latitude) ao abrir o mapa a partir da Início.
 const ZOOM_DO_PONTO = 0.08;
-// Conta anônima aparece no mapa no centro do município, não no ponto exato:
-// afasta o bastante para o marcador dela entrar na tela.
 const ZOOM_DO_PONTO_ANONIMO = 0.25;
-// Mostra o raio de alerta inteiro (mesma conta da TelaMapa).
 const ZOOM_DA_REGIAO = (RAIO_ALERTA_KM * 2.4) / 111;
 
 const useEstilos = criarEstilos((t) => ({
@@ -42,10 +38,6 @@ const useEstilos = criarEstilos((t) => ({
   estado: { alignItems: 'center', gap: t.espaco.md, padding: t.espaco.xxl },
 }));
 
-/**
- * Tela Início: a primeira depois do login. O topo é claro (tema padrão) e o
- * resto é escuro (temaEscuro); as duas partes só usam o design system.
- */
 export default function TelaInicio() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -59,13 +51,10 @@ export default function TelaInicio() {
   const subtitulo = [dataPorExtenso(), resumo?.campos.municipio].filter(Boolean).join(' · ');
   const inicial = (usuario?.nome.trim().charAt(0) ?? '?').toUpperCase();
 
-  // --- Navegação --------------------------------------------------------------------
-
   const abrirMapa = useCallback(
     (ponto: Localizacao, zoom: number) =>
       router.navigate({
         pathname: '/mapa',
-        // `foco` muda a cada toque: pedir o mesmo ponto de novo também recentraliza.
         params: { lat: ponto.latitude, lng: ponto.longitude, zoom, foco: Date.now() },
       }),
     [router],
@@ -118,9 +107,6 @@ export default function TelaInicio() {
     </TemaProvider>
   );
 }
-
-// Os pedaços abaixo ficam dentro do temaEscuro: os estilos deles leem o tema
-// do contexto, por isso não podem ser criados no componente da tela.
 
 function FundoEscuro({
   atualizando,

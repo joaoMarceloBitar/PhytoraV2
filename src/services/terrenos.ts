@@ -30,7 +30,6 @@ export function atualizarTerreno(id: string, dados: TerrenoInput): Promise<Terre
   });
 }
 
-/** Na API isso arquiva: os diagnósticos feitos no terreno continuam no mapa. */
 export function excluirTerreno(id: string): Promise<void> {
   return requisicao<void>(`/terrenos/${id}`, { method: 'DELETE', autenticado: true });
 }

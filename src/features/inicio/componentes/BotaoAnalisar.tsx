@@ -33,7 +33,6 @@ const useEstilos = criarEstilos((t) => ({
   pressionado: { opacity: 0.88, transform: [{ scale: 0.97 }] },
 }));
 
-/** O botão grande de análise fitopatológica, com dois arcos em volta. */
 function BotaoAnalisar({ onPress }: { onPress: () => void }) {
   const tema = useTema();
   const estilos = useEstilos();
@@ -44,7 +43,6 @@ function BotaoAnalisar({ onPress }: { onPress: () => void }) {
     <View style={estilos.caixa}>
       <Svg width={TAMANHO} height={TAMANHO} style={estilos.arcos} pointerEvents="none">
         <Circle cx={c} cy={c} r={r} stroke={tema.cores.primaria} strokeOpacity={0.15} strokeWidth={2} fill="none" />
-        {/* Arco de cima à direita e de baixo à esquerda, como uma mira. */}
         <Path
           d={`M${c} ${c - r} A${r} ${r} 0 0 1 ${c + r * 0.866} ${c - r / 2}`}
           stroke={tema.cores.primaria}

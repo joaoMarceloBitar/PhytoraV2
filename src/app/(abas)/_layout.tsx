@@ -5,7 +5,6 @@ import { View } from 'react-native';
 import { criarEstilos, useTema } from '@/design-system';
 
 const useEstilos = criarEstilos((t) => ({
-  // Diagnosticar fica no centro, em destaque: é a ação principal do app.
   centro: {
     width: 52,
     height: 52,
@@ -19,9 +18,6 @@ const useEstilos = criarEstilos((t) => ({
   },
 }));
 
-// Abas de quem está logado; a Início é a primeira tela depois do login. O
-// modo convidado (Análise Rápida sem conta) não passa por aqui. A aba Alertas
-// entra na etapa 9a.
 export default function AbasLayout() {
   const tema = useTema();
   const estilos = useEstilos();
@@ -55,7 +51,6 @@ export default function AbasLayout() {
           tabBarIcon: ({ color, size }) => <IconeMapa color={color} size={size} />,
         }}
       />
-      {/* Terceira de cinco: fica no meio da barra. */}
       <Tabs.Screen
         name="diagnosticar"
         options={{

@@ -28,19 +28,12 @@ import type { Area, ControleMapa, Filtros, GrupoAproximado, Periodo, Regiao, Reg
 type Selecao = { tipo: 'registro'; registro: RegistroPublico } | { tipo: 'grupo'; grupo: GrupoAproximado } | null;
 
 const ALTURA_RECOLHIDA = 230;
-/** A maior das 3 alturas da folha. */
 const INDICE_FOLHA_INTEIRA = 2;
-// Zoom que mostra o raio de 15 km inteiro.
 const ZOOM_DO_RAIO = (RAIO_ALERTA_KM * 2.4) / 111;
 const ZOOM_DO_MUNICIPIO = 0.25;
 const SEM_TERRENOS: TerrenoOutput[] = [];
 const SEM_PROXIMIDADES: ProximidadeDoTerreno[] = [];
 
-/**
- * Outra tela pode abrir o mapa num ponto (ex: "Ver no mapa" da Início):
- * `lat`, `lng` e `zoom` em graus; `foco` muda a cada pedido, para o mesmo
- * ponto pedido de novo também recentralizar.
- */
 type ParamsDoMapa = { lat?: string; lng?: string; zoom?: string; foco?: string };
 
 function regiaoDosParams(params: ParamsDoMapa): Regiao | null {
@@ -58,10 +51,6 @@ const useEstilos = criarEstilos((t) => ({
   cartao: { paddingHorizontal: t.espaco.lg },
 }));
 
-/**
- * Mapa público de registros. Junta os dados (fonte desacoplada, ver
- * fonte.ts), o estado da tela e os componentes, que só desenham.
- */
 export default function TelaMapa() {
   const router = useRouter();
   const estilos = useEstilos();
@@ -73,12 +62,9 @@ export default function TelaMapa() {
 
   const params = useLocalSearchParams<ParamsDoMapa>();
 
-  // A região inicial é decidida uma vez: o ponto pedido por outra tela, o
-  // primeiro terreno, ou o centro padrão.
   const [regiaoInicial] = useState<Regiao>(
     () => regiaoDosParams(params) ?? { ...CENTRO_PADRAO, latitudeDelta: ZOOM_INICIAL, longitudeDelta: ZOOM_INICIAL },
   );
-  // Abriu já num ponto pedido: não pula para o terreno quando eles chegarem.
   const centralizouNoTerreno = useRef(regiaoDosParams(params) !== null);
   useEffect(() => {
     const primeiro = terrenos[0];
@@ -87,7 +73,6 @@ export default function TelaMapa() {
     mapa.current?.animarPara({ ...primeiro.localizacao, latitudeDelta: ZOOM_INICIAL, longitudeDelta: ZOOM_INICIAL }, 0);
   }, [terrenos]);
 
-  // Pedidos com a tela já montada (a aba fica viva ao trocar de aba).
   const ultimoFoco = useRef(params.foco);
   useEffect(() => {
     if (params.foco === ultimoFoco.current) return;
@@ -97,7 +82,6 @@ export default function TelaMapa() {
     centralizouNoTerreno.current = true;
     setSelecao(null);
     mapa.current?.animarPara(pedida, 400);
-    // `foco` muda a cada pedido; lat/lng/zoom vêm junto.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.foco]);
 
@@ -110,7 +94,6 @@ export default function TelaMapa() {
   const [alturaTela, setAlturaTela] = useState(0);
   const [alturaTopo, setAlturaTopo] = useState(0);
 
-  // Panorama por município: mapa afastado, ou pontos demais para a área.
   const [excesso, setExcesso] = useState(false);
   const panorama = regiao.latitudeDelta > LIMIAR_PANORAMA || excesso;
   const { dados, carregando, erro } = useRegistrosDaArea(area, filtros, panorama);
@@ -118,8 +101,6 @@ export default function TelaMapa() {
     if (dados?.modo === 'pontos' && (dados.truncado || dados.registros.length > LIMITE_DE_PONTOS)) setExcesso(true);
   }, [dados]);
 
-  // Totais de comentários alterados no detalhe (enviou ou excluiu) desde a
-  // última carga do feed. Uma carga nova já traz a contagem do servidor.
   const [totaisComentarios, setTotaisComentarios] = useState<Record<string, number>>({});
   useEffect(() => setTotaisComentarios((atuais) => (Object.keys(atuais).length ? {} : atuais)), [dados]);
   const comTotalAtual = useCallback(
@@ -133,7 +114,6 @@ export default function TelaMapa() {
     setTotaisComentarios((atuais) => (atuais[idRegistro] === total ? atuais : { ...atuais, [idRegistro]: total }));
   }, []);
 
-  // Sem total alterado (o caso comum), o mesmo array: o mapa não redesenha os marcadores.
   const registros = useMemo(() => {
     if (dados?.modo !== 'pontos') return null;
     return Object.keys(totaisComentarios).length === 0 ? dados.registros : dados.registros.map(comTotalAtual);
@@ -150,7 +130,6 @@ export default function TelaMapa() {
     [terrenos],
   );
 
-  // O registro de doença recente mais perto de algum terreno, dentro do raio de alerta.
   const destaque = useMemo(() => {
     if (!registros) return null;
     const desde = Date.now() - DIAS_ALERTA * 86_400_000;
@@ -163,12 +142,9 @@ export default function TelaMapa() {
     return melhor;
   }, [registros, terrenos]);
 
-  // --- Ações ---------------------------------------------------------------------
-
   const mudarRegiao = useCallback((nova: Regiao) => {
     setRegiao(nova);
     setArea(areaDaRegiao(nova));
-    // Aproximou de novo: volta a tentar os pontos.
     if (nova.latitudeDelta <= LIMIAR_PANORAMA / 2) setExcesso(false);
   }, []);
 
@@ -203,7 +179,6 @@ export default function TelaMapa() {
 
   const mudarDias = useCallback((dias: Periodo) => setFiltros((f) => ({ ...f, dias })), []);
   const verLista = useCallback(() => setIndiceFolha(1), []);
-  // Comentar: a folha inteira, para caber o teclado e a conversa.
   const abrirFolhaInteira = useCallback(() => setIndiceFolha(INDICE_FOLHA_INTEIRA), []);
 
   const diagnosticar = useCallback(
@@ -213,8 +188,6 @@ export default function TelaMapa() {
     },
     [router],
   );
-
-  // --- Derivados da seleção --------------------------------------------------------
 
   const registroSelecionado = selecao?.tipo === 'registro' ? selecao.registro : null;
   const distanciaSelecionado = useMemo(
@@ -239,7 +212,6 @@ export default function TelaMapa() {
     [alturaTela],
   );
   const indice = Math.min(indiceFolha, alturas.length - 1);
-  // Objeto estável: o mapa é memorizado e só redesenha quando algo muda de fato.
   const margens = useMemo(() => ({ topo: alturaTopo, base: alturas[indice]! }), [alturaTopo, alturas, indice]);
 
   const titulo = erro
@@ -251,8 +223,6 @@ export default function TelaMapa() {
       : registros
         ? `${registros.length} ${registros.length === 1 ? 'registro' : 'registros'} nesta área`
         : 'Carregando…';
-
-  // --- Conteúdo da folha -------------------------------------------------------------
 
   let conteudo;
   if (registroSelecionado) {
@@ -272,7 +242,6 @@ export default function TelaMapa() {
     const { grupo } = selecao;
     conteudo = (
       <ListaRegistros
-        // O grupo é uma foto de quando foi tocado: os totais vêm do estado atual.
         registros={grupo.registros.map(comTotalAtual)}
         distancia={distancia}
         onSelecionar={selecionarRegistro}

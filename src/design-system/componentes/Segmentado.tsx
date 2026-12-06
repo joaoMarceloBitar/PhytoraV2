@@ -29,7 +29,6 @@ const useEstilos = criarEstilos((t) => ({
   ativa: { backgroundColor: t.cores.superficie, ...t.sombra.baixa },
 }));
 
-/** Escolha única entre poucas opções (ex: 7, 14 ou 30 dias). */
 export default function Segmentado<T extends string | number>({ opcoes, valor, onMudar, accessibilityLabel }: SegmentadoProps<T>) {
   const estilos = useEstilos();
   return (

@@ -11,17 +11,11 @@ import {
 import { COLORS } from '@/constants/colors';
 
 type TelaFormularioProps = {
-  /** Erro geral do formulário (conflito, rede...). */
   erro?: string;
   children: ReactNode;
-  /** Botões, exibidos abaixo do erro geral. */
   actions: ReactNode;
 };
 
-/**
- * Moldura das telas de formulário que abrem sob o cabeçalho da pilha
- * (terreno, cultura). O título fica no cabeçalho.
- */
 export default function TelaFormulario({ erro, children, actions }: TelaFormularioProps) {
   return (
     <KeyboardAvoidingView

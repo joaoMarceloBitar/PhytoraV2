@@ -16,8 +16,6 @@ export default function SplashScreen() {
     return () => clearTimeout(timeout);
   }, []);
 
-  // Sai quando a imagem já foi exibida E a sessão salva já foi verificada;
-  // o index decide entre home (logado) e welcome (deslogado).
   useEffect(() => {
     if (tempoMinimoPassou && status !== 'carregando') {
       router.replace('/');

@@ -17,11 +17,6 @@ const useEstilos = criarEstilos((t) => ({
   caixa: { borderRadius: t.raio.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
 }));
 
-/**
- * Foto do registro, com cache em disco do expo-image (a lista rola sem
- * baixar de novo). A letra da doença fica por baixo: aparece enquanto a foto
- * carrega ou se ela não puder ser baixada (sem rede).
- */
 function FotoRegistro({ registro, tamanho }: FotoRegistroProps) {
   const tema = useTema();
   const estilos = useEstilos();

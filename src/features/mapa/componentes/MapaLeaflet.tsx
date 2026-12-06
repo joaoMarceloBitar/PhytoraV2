@@ -33,14 +33,6 @@ const useEstilos = criarEstilos((t) => ({
   },
 }));
 
-/**
- * Motor Leaflet: o mapa é uma página web (leaflet/pagina.ts) dentro de uma
- * WebView. Funciona no Expo Go sem chave. A tela continua igual: as mesmas
- * props do motor Google, traduzidas em mensagens para a página.
- *
- * Desempenho: a página redesenha tudo a cada mudança dos dados (até 300
- * pontos, o limite da API), com o canvas do Leaflet para os círculos.
- */
 function MapaLeaflet({
   ref,
   regiaoInicial,
@@ -64,10 +56,8 @@ function MapaLeaflet({
   const web = useRef<WebView>(null);
   const [pronto, setPronto] = useState(false);
   const [falhou, setFalhou] = useState(false);
-  // Pedido de animação feito antes de a página carregar: sai assim que ela avisar.
   const animacaoPendente = useRef<{ regiao: Regiao; duracaoMs: number } | null>(null);
 
-  // A página é montada uma vez, com a região inicial e as cores do tema.
   const html = useMemo(
     () =>
       paginaLeaflet({
@@ -92,7 +82,6 @@ function MapaLeaflet({
         letras: Object.fromEntries(DOENCAS.map((d) => [d.chave, d.letra])),
         raioAproximadoM: RAIO_APROXIMADO_M,
       }),
-    // A região inicial só vale na criação; o tema troca a página inteira.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tema],
   );
@@ -116,7 +105,6 @@ function MapaLeaflet({
     if (pronto) enviar({ tipo: 'margens', topo: margens.topo, base: margens.base });
   }, [pronto, margens, enviar]);
 
-  // Só o necessário para desenhar; os objetos completos ficam aqui, para os toques.
   useEffect(() => {
     if (!pronto) return;
     enviar({
@@ -147,7 +135,6 @@ function MapaLeaflet({
     });
   }, [pronto, exatos, grupos, resumos, terrenos, terrenoEmFoco, selecionadoId, linha, enviar]);
 
-  // Os toques chegam como ids; os objetos certos são os da renderização atual.
   const atuais = useRef({ exatos, grupos, resumos, terrenos });
   atuais.current = { exatos, grupos, resumos, terrenos };
 
@@ -213,7 +200,6 @@ function MapaLeaflet({
         source={{ html, baseUrl: 'https://phytora.local/' }}
         onMessage={receber}
         onLoadStart={() => setPronto(false)}
-        // Sem rede, a página nem carrega o Leaflet.
         onError={() => setFalhou(true)}
         javaScriptEnabled
         domStorageEnabled

@@ -15,12 +15,9 @@ export type AcaoResultado = { titulo: string; onPress: () => void };
 
 type TelaResultadoProps = {
   resultado: Resultado;
-  /** Foto da folha: a URL da API (salvo) ou o arquivo local (análise rápida). */
   fotoUri: string | null;
   terrenoNome: string | null;
-  /** Conta em modo anônimo: o registro aparece no mapa pelo município. */
   modoAnonimo: boolean;
-  /** Sem login: a análise rápida convida a entrar. */
   logado: boolean;
   onVoltar: () => void;
   principal: AcaoResultado;
@@ -74,7 +71,6 @@ const useEstilos = criarEstilos((t) => ({
   acoes: { gap: t.espaco.sm, marginTop: t.espaco.sm },
 }));
 
-/** Cor do selo e do anel de cada categoria, no tema em que é desenhado. */
 function coresDaCategoria(tema: Tema, categoria: Resultado['categoria']): ParDeCores {
   if (categoria === 'inconclusivo') return tema.tom.aviso;
   if (categoria === 'saudavel') return tema.tom.sucesso;
@@ -82,11 +78,6 @@ function coresDaCategoria(tema: Tema, categoria: Resultado['categoria']): ParDeC
   return { fundo: suave, texto: cor };
 }
 
-/**
- * Resultado de um diagnóstico, salvo ou de análise rápida. O topo é claro
- * (foto, veredito e se foi salvo) e o resto é escuro (temaEscuro), como a
- * tela Início; tudo pelo design system.
- */
 export default function TelaResultado(props: TelaResultadoProps) {
   return (
     <TemaProvider tema={temaEscuro}>
@@ -99,9 +90,6 @@ export default function TelaResultado(props: TelaResultadoProps) {
     </TemaProvider>
   );
 }
-
-// Os pedaços abaixo leem o tema do contexto (claro no topo, escuro no painel),
-// por isso cada um chama o próprio useEstilos.
 
 function Fundo({ children }: { children: ReactNode }) {
   const estilos = useEstilos();
@@ -314,5 +302,4 @@ function Previsoes({ titulo, previsoes }: { titulo: string; previsoes: Previsao[
   );
 }
 
-/** 0.098 → "9,8%" */
 const formatarPercentual = (valor: number) => `${(valor * 100).toFixed(1).replace('.', ',')}%`;

@@ -13,7 +13,6 @@ export default function PerfilScreen() {
 
   async function confirmarSaida() {
     setSaindo(true);
-    // Ao deslogar, o guard do layout tira o usuário das abas sozinho.
     await sair();
   }
 
@@ -29,7 +28,6 @@ export default function PerfilScreen() {
   }
 
   function mudarModo(modoAnonimo: boolean) {
-    // Proteger mais não precisa de confirmação; expor sim.
     if (modoAnonimo) {
       salvarModo(true);
       return;

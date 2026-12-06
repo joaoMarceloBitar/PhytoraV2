@@ -20,7 +20,6 @@ export default function LoginScreen() {
     setEnviando(true);
     setErros({ campos: {} });
     try {
-      // Sucesso troca o status para "logado"; o guard do layout leva para a home.
       await entrar(email, senha);
     } catch (erro) {
       setErros(errosDoFormulario(erro));

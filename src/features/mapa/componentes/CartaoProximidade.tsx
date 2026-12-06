@@ -10,7 +10,6 @@ import type { ProximidadeDoTerreno } from '../geografia';
 
 type CartaoProximidadeProps = {
   proximidade: ProximidadeDoTerreno;
-  /** Há outros terrenos avaliados: o toque também serve para alternar. */
   outros: number;
   onPress: () => void;
 };
@@ -20,10 +19,6 @@ const useEstilos = criarEstilos((t) => ({
   texto: { flex: 1, gap: t.espaco.xxs },
 }));
 
-/**
- * Resumo de proximidade do terreno do usuário mais afetado. Mostra só
- * distância e frequência: o nível de risco com clima chega na etapa 8.
- */
 function CartaoProximidade({ proximidade, outros, onPress }: CartaoProximidadeProps) {
   const tema = useTema();
   const estilos = useEstilos();

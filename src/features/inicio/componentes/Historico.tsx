@@ -25,10 +25,6 @@ const useEstilos = criarEstilos((t) => ({
   trechoTopo: { height: 18 },
   trechoBase: { flex: 1 },
   ponto: { width: 14, height: 14, borderRadius: 7 },
-  // A borda tem sempre a mesma espessura e só muda de cor ao abrir, e o
-  // cartão não corta os filhos (a foto já tem os cantos dela): no Android,
-  // ligar e desligar o borderWidth de uma View com overflow hidden fazia o
-  // conteúdo do cartão sumir depois do primeiro toque.
   cartao: {
     flex: 1,
     marginBottom: t.espaco.md,
@@ -176,7 +172,6 @@ const LinhaHistorico = memo(function LinhaHistorico({
   );
 });
 
-/** Últimos diagnósticos em linha do tempo; tocar num deles mostra a foto. */
 function Historico({ itens, onVerDiagnostico, onVerNoMapa }: HistoricoProps) {
   const estilos = useEstilos();
   const [aberto, setAberto] = useState<string | null>(null);

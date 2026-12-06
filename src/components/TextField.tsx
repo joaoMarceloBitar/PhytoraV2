@@ -4,7 +4,6 @@ import { COLORS } from '@/constants/colors';
 
 type TextFieldProps = TextInputProps & {
   label: string;
-  /** Mensagem de erro do campo (ex: vinda dos `detalhes` da API). */
   erro?: string;
 };
 

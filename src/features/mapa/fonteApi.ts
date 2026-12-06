@@ -8,10 +8,6 @@ import type { Area, Filtros, RegistroPublico } from './tipos';
 
 const CHAVES = new Set<string>(DOENCAS.map((d) => d.chave));
 
-/**
- * A API recusa áreas maiores que um limite (em graus). Com o mapa muito
- * afastado, pede só o miolo da tela, em volta do centro.
- */
 function limitar(area: Area, maxGraus: number): Area {
   const centroLat = (area.norte + area.sul) / 2;
   const centroLng = (area.leste + area.oeste) / 2;
@@ -34,10 +30,6 @@ function consulta(area: Area, filtros: Filtros, maxGraus: number): ConsultaFeed 
   };
 }
 
-/**
- * Doença que o app não conhece (catálogo da API mais novo que o app): o item
- * é descartado em vez de quebrar o mapa, que só sabe desenhar as conhecidas.
- */
 function paraRegistroPublico(registro: RegistroPublicoOutput): RegistroPublico | null {
   if (registro.doenca && !CHAVES.has(registro.doenca.chave)) return null;
   return {
@@ -46,7 +38,6 @@ function paraRegistroPublico(registro: RegistroPublicoOutput): RegistroPublico |
   };
 }
 
-/** Registros do mapa vindos da API (GET /registros e /registros/resumo). */
 export const fonteApi: FonteRegistros = {
   async buscarRegistros(area, filtros) {
     const feed = await buscarFeed(consulta(area, filtros, MAX_GRAUS_PONTOS));

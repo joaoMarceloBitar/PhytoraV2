@@ -37,10 +37,6 @@ export async function login(email: string, senha: string): Promise<UsuarioOutput
   return guardarSessao(resultado);
 }
 
-/**
- * Encerra a sessão no servidor e apaga a local. Se o servidor não responder
- * (sem rede), desloga do mesmo jeito: a sessão órfã expira sozinha lá.
- */
 export async function logout(): Promise<void> {
   const refreshToken = await lerRefreshToken();
   definirAccessToken(null);
@@ -60,7 +56,6 @@ export async function buscarPerfil(): Promise<UsuarioOutput> {
   return usuario;
 }
 
-/** Liga ou desliga o modo anônimo. Vale para todos os diagnósticos da conta. */
 export async function atualizarModoAnonimo(modoAnonimo: boolean): Promise<UsuarioOutput> {
   const usuario = await requisicao<UsuarioOutput>('/auth/me', {
     method: 'PATCH',

@@ -13,7 +13,6 @@ import { adicionarCultura, listarCulturas } from '@/services/culturas';
 import { errosDoFormulario, type ErrosDoFormulario } from '@/utils/erros';
 import { formatarNomeCultura } from '@/utils/formatar';
 
-// Única cultura com modelo treinado (ver docs/v2-proposta.md).
 const CULTURA_COM_DIAGNOSTICO = 'soja';
 
 export default function NovaCulturaScreen() {

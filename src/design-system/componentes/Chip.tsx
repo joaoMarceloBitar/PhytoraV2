@@ -8,11 +8,8 @@ type ChipProps = {
   rotulo: string;
   selecionado?: boolean;
   onPress: () => void;
-  /** Bolinha de cor antes do rótulo (ex: a cor da doença). */
   corIndicador?: string;
-  /** Indicador vazado, para categorias "sem doença" (folha saudável). */
   indicadorVazado?: boolean;
-  /** Sombra, para chips que flutuam sobre o mapa. */
   flutuante?: boolean;
 };
 
@@ -34,7 +31,6 @@ const useEstilos = criarEstilos((t) => ({
   vazado: { borderWidth: 2, backgroundColor: 'transparent' },
 }));
 
-/** Filtro ou opção que liga e desliga. Memoizado: filas de chips não redesenham à toa. */
 function Chip({ rotulo, selecionado = false, onPress, corIndicador, indicadorVazado, flutuante }: ChipProps) {
   const tema = useTema();
   const estilos = useEstilos();

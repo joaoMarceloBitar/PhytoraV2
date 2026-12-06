@@ -1,6 +1,5 @@
 import type { Regiao } from '../../tipos';
 
-/** Tudo que a página precisa saber antes de criar o mapa. Vem do tema e da tela. */
 export type ConfigPagina = {
   regiao: Regiao;
   cores: {
@@ -12,25 +11,12 @@ export type ConfigPagina = {
     raioFundo: string;
     linha: string;
     grupo: string;
-    /** Por chave de doença, mais `saudavel`. */
     doencas: Record<string, string>;
   };
-  /** Letra de cada doença (repete a cor para quem não distingue cores). */
   letras: Record<string, string>;
   raioAproximadoM: number;
 };
 
-/**
- * Página HTML do motor Leaflet (ver MapaLeaflet.tsx). Leaflet 1.9.4 vem do
- * cdnjs e as ruas dos servidores do OpenStreetMap, sem chave. A política de uso
- * deles só tolera uso leve (desenvolvimento e demonstração); um app publicado
- * precisa de um provedor de tiles próprio. (O CARTO passou a exigir chave.)
- *
- * Conversa com o app por mensagens:
- * - app → página: `window.phytora.receber({ tipo: 'desenhar' | 'margens' | 'animar', ... })`
- * - página → app: `ReactNativeWebView.postMessage(JSON)` com `pronto`, `erro`,
- *   `regiao`, `toque`, `registro`, `grupo`, `municipio` e `terreno`.
- */
 export function paginaLeaflet(config: ConfigPagina): string {
   return `<!doctype html>
 <html lang="pt-BR">

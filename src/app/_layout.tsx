@@ -1,4 +1,3 @@
-// Um import por peso: o índice do pacote puxaria os 18 arquivos para o bundle.
 import { Poppins_400Regular } from '@expo-google-fonts/poppins/400Regular';
 import { Poppins_500Medium } from '@expo-google-fonts/poppins/500Medium';
 import { Poppins_600SemiBold } from '@expo-google-fonts/poppins/600SemiBold';
@@ -14,9 +13,6 @@ import { TemaProvider } from '@/design-system';
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-  // Expo Go não embute fontes no build: a Poppins é carregada aqui, e nada
-  // aparece antes (o Texto do design system já pede as famílias dela). Se o
-  // carregamento falhar, o app segue com a fonte do sistema.
   const [fontesProntas, erroFontes] = useFonts({
     Poppins_400Regular,
     Poppins_500Medium,
@@ -25,7 +21,6 @@ export default function RootLayout() {
   });
   if (!fontesProntas && !erroFontes) return null;
 
-  // GestureHandlerRootView: os gestos da folha do mapa (design system) precisam dele na raiz.
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <TemaProvider>
@@ -39,7 +34,6 @@ export default function RootLayout() {
   );
 }
 
-// Telas de terreno e cultura abrem por cima das abas, com cabeçalho e voltar.
 const comCabecalho = {
   headerShown: true,
   headerStyle: { backgroundColor: COLORS.primary },
@@ -47,10 +41,6 @@ const comCabecalho = {
   headerShadowVisible: false,
 } as const;
 
-// Quando o guard de uma tela vira false (ex: logout, sessão expirada), o
-// router tira o usuário dela e volta para o index, que redireciona.
-// Telas fora dos Protected (splash e o fluxo de análise) valem para todos:
-// a "Análise Rápida" funciona como modo convidado, sem salvar nada.
 function Rotas() {
   const { status } = useAuth();
 

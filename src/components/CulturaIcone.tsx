@@ -6,7 +6,6 @@ import TrigoIcon from '@/assets/icons/trigoIcon.svg';
 import { COLORS } from '@/constants/colors';
 
 type CulturaIconeProps = {
-  /** Nome da cultura, como vem do catálogo (ex: "soja"). */
   cultura: string;
   tamanho: number;
 };
@@ -17,10 +16,6 @@ const ICONES: Record<string, typeof SojaIcon> = {
   trigo: TrigoIcon,
 };
 
-/**
- * Ícone da cultura. Milho e fumo ainda não têm desenho próprio: usam uma
- * folha genérica até os ícones chegarem.
- */
 export default function CulturaIcone({ cultura, tamanho }: CulturaIconeProps) {
   const Icone = ICONES[cultura.toLowerCase()];
   if (Icone) return <Icone width={tamanho} height={tamanho} />;

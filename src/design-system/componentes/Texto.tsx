@@ -21,7 +21,6 @@ type CorTexto = 'texto' | 'secundario' | 'sobrePrimaria' | 'primaria' | 'sobreRe
 type TextoProps = TextProps & {
   variante?: VarianteTexto;
   cor?: CorTexto;
-  /** Cor fora da escala do tema (ex: texto de um selo). Prefira `cor`. */
   corPersonalizada?: string;
   alinhamento?: TextStyle['textAlign'];
 };
@@ -35,7 +34,6 @@ const cores = (t: Tema): Record<CorTexto, string> => ({
   erro: t.cores.erro,
 });
 
-/** A família da Poppins que corresponde ao peso pedido (cada peso é um arquivo). */
 function familiaDoPeso(t: Tema, peso: TextStyle['fontWeight']): string {
   const f = t.tipografia.familia;
   switch (String(peso ?? '400')) {
@@ -73,7 +71,6 @@ const useEstilos = criarEstilos((t) => {
       letterSpacing: 0.8,
       textTransform: 'uppercase',
     },
-    // O nome do app, espaçado como no Figma.
     marca: {
       fontSize: tam.subtitulo + 2,
       lineHeight: linha(tam.subtitulo + 2),
@@ -85,7 +82,6 @@ const useEstilos = criarEstilos((t) => {
   };
 });
 
-/** Todo texto das telas novas passa por aqui: tamanho, peso e cor vêm do tema. */
 export default function Texto({
   variante = 'corpo',
   cor = 'texto',
@@ -96,9 +92,6 @@ export default function Texto({
 }: TextoProps) {
   const tema = useTema();
   const estilos = useEstilos();
-  // O peso pode vir da variante ou de um `style` por cima dela; a família é
-  // escolhida pelo peso final, e o `fontWeight` zera para o Android não
-  // engrossar de novo uma família que já é negrita.
   const peso = StyleSheet.flatten([estilos[variante], style]).fontWeight;
   return (
     <Text

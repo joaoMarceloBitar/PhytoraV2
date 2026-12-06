@@ -1,7 +1,3 @@
-// Valores brutos do design system. Nenhuma tela usa estes nomes direto: elas
-// leem o tema (tema.ts), que dá a cada valor um papel ("superfície", "texto
-// secundário"). Trocar o visual do app é trocar o tema, não as telas.
-
 export const paleta = {
   verde950: '#15211B',
   verde900: '#1F3329',
@@ -22,14 +18,11 @@ export const paleta = {
   branco: '#FFFFFF',
   areia: '#F4EDDE',
 
-  // Identidade do Figma (2026-10-28): creme de fundo, lima de realce e o
-  // verde médio das faixas. `verdeNoite` é o cartão mais escuro do tema escuro.
   creme: '#F4F1EA',
   lima: '#B0D182',
   verdeMedio: '#6A8E4E',
   verdeNoite: '#0E1712',
 
-  // Versões claras das cores de doença, legíveis sobre o fundo escuro.
   laranjaSobreEscuro: '#F2A65A',
   roxoSobreEscuro: '#C9B3EE',
   azulSobreEscuro: '#8CC8E0',
@@ -77,9 +70,6 @@ export const raio = {
 } as const;
 
 export const tipografia = {
-  // Poppins, carregada no src/app/_layout.tsx. Fonte própria não tem "negrito
-  // sintético" confiável no Android: cada peso é uma família, e o `Texto`
-  // escolhe a família pelo `fontWeight` (ver familiaDoPeso).
   familia: {
     regular: 'Poppins_400Regular',
     medio: 'Poppins_500Medium',
@@ -94,7 +84,6 @@ export const tipografia = {
     subtitulo: 18,
     titulo: 22,
     display: 28,
-    /** Números grandes de estatística. */
     numero: 34,
   },
   peso: {
@@ -103,11 +92,9 @@ export const tipografia = {
     seminegrito: '600',
     negrito: '700',
   },
-  // Multiplicador da altura de linha sobre o tamanho da fonte.
   entrelinha: 1.4,
 } as const;
 
-/** Sombras no formato do React Native: `elevation` no Android, `shadow*` no iOS. */
 export const sombra = {
   nenhuma: {},
   baixa: {
@@ -133,5 +120,4 @@ export const sombra = {
   },
 } as const;
 
-/** Menor área de toque aceitável (diretriz de acessibilidade). */
 export const alvoToque = 44;

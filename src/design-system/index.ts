@@ -1,4 +1,3 @@
-// Ponto único de entrada do design system. Telas importam daqui.
 export { TemaProvider, useTema, criarEstilos } from './TemaProvider';
 export { temaPadrao, temaEscuro } from './tema';
 export type { Tema, ChaveDoenca, CorDeCategoria, ParDeCores } from './tema';
